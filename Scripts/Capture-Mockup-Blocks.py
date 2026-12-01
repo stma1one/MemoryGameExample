@@ -22,6 +22,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--output-dir", help="Defaults to <project root>/Learning/Images")
     parser.add_argument("--overview-selector", default="[data-guide-overview]")
     parser.add_argument("--block-selector", default="[data-guide-block]")
+    parser.add_argument("--viewport-width", type=int, default=430)
+    parser.add_argument("--viewport-height", type=int, default=950)
     return parser.parse_args()
 
 
@@ -46,12 +48,21 @@ def main() -> int:
     try:
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(headless=True)
-            page = browser.new_page(viewport={"width": 430, "height": 950}, device_scale_factor=2)
+            page = browser.new_page(viewport={"width": args.viewport_width, "height": args.viewport_height}, device_scale_factor=2)
             page.goto(mockup.as_uri(), wait_until="networkidle")
 
             overview = page.locator(args.overview_selector)
             if overview.count() != 1:
                 raise RuntimeError(f"Overview selector {args.overview_selector!r} matched {overview.count()} elements; expected exactly one.")
+
+            dims = overview.evaluate(
+                "el => ({ width: Math.ceil(Math.max(el.scrollWidth, el.getBoundingClientRect().width)), height: Math.ceil(Math.max(el.scrollHeight, el.getBoundingClientRect().height)) })"
+            )
+            needed_width = max(args.viewport_width, int(dims["width"]) + 64)
+            needed_height = max(args.viewport_height, int(dims["height"]) + 64)
+            if needed_width > args.viewport_width or needed_height > args.viewport_height:
+                page.set_viewport_size({"width": needed_width, "height": needed_height})
+                page.wait_for_timeout(100)
 
             overview_path = output_dir / f"{screen}-overview.png"
             overview.screenshot(path=str(overview_path))
