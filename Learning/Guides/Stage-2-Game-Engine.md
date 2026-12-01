@@ -1,6 +1,6 @@
 # שלב 2 — מנוע המשחק `MemoryGameEngine` ובדיקות יחידה
 
-**ענף Git להשוואה:** `stage-2-game-engine`
+**ענף Git להשוואה (אחרי שסיימתם לנסות לבד):** `stage-2-game-engine`
 
 ## מטרת השלב
 
@@ -12,7 +12,7 @@
 
 | מצב נוכחי | השלב הזה | השלב הבא | מושג מרכזי |
 | --- | --- | --- | --- |
-| תמונות + `MemoryCard` | `MemoryGameEngine` + בדיקות `xUnit` | בניית לוח `4×4` והיפוך קלף | `List<T>`, לולאות `for`/`foreach`, ערבוב (`Random`), בדיקות יחידה |
+| תמונות + `MemoryCard` | מימוש `MemoryGameEngine` + בדיקות `xUnit` | בניית לוח `4×4` והיפוך קלף | `List<T>`, לולאות `for`/`foreach`, ערבוב (`Random`), בדיקות יחידה |
 
 ## ארכיטקטורת השלב
 
@@ -20,128 +20,83 @@
 
 > תמונה זו היא תרשים HTML להדרכה המציג את חלוקת האחריות בפרויקט.
 
-| בלוק | קובץ | תפקיד | איך מוודאים שעובד |
+| רכיב | קובץ | תפקיד | איך מוודאים שעובד |
 | --- | --- | --- | --- |
-| יצירת חפיסה וערבוב | `MemoryGameExample/Game/MemoryGameEngine.cs` | יצירת 16 קלפים ב-8 זוגות וערבוב אקראי | בדיקת `StartNewGame_CreatesSixteenCardsInEightPairs` |
-| חוקי התאמה וניצחון | `MemoryGameExample/Game/MemoryGameEngine.cs` | `IsMatch`, `MarkAsMatched`, `AreAllCardsMatched` | 6 בדיקות יחידה ב-`MemoryGameEngineTests.cs` |
+| מנוע המשחק | `MemoryGameExample/Game/MemoryGameEngine.cs` | יצירת חפיסה, ערבוב, בדיקת התאמה וניצחון | `dotnet test` |
+| בדיקות יחידה | `MemoryGameExample.Tests/MemoryGameEngineTests.cs` | בדיקה אוטומטית של כל חוקי המשחק ומקרי הקצה | כל הבדיקות ירוקות (`Passed`) |
 
 ---
 
-## בלוק 1 — יצירת 8 זוגות וערבוב החפיסה (`StartNewGame` ו-`ShuffleCards`)
+## עוגן התחלתי — הבנאי והמבנה של `MemoryGameEngine`
 
-### מה משתנה
-המנוע יוצר רשימה של 16 אובייקטי `MemoryCard` (שני קלפים לכל `PairId` מ-1 עד 8) ואז מערבב אותם בסדר אקראי.
-
-### איפה זה נמצא ולמה
-`MemoryGameExample/Game/MemoryGameEngine.cs` — מחלקה בתיקיית `Game` שאחראית על כל חוקי המשחק והנתונים שלו, בלי שום תלות בפקדי מסך של MAUI.
-
-### קטע הקוד
+כדי שהמנוע יהיה קל לבדיקה, אנחנו מעבירים לו אובייקט `Random` אופציונלי בבנאי ושומרים את רשימת הקלפים ב-`List<MemoryCard>`. הנה **השלד והבנאי בלבד** — את הלוגיקה של המשחק תממשו בעצמכם במשימה:
 
 ```csharp
-public void StartNewGame()
+using MemoryGameExample.Models;
+
+namespace MemoryGameExample.Game
 {
-    Cards = new List<MemoryCard>();
-    int nextId = 1;
-
-    for (int pairId = 1; pairId <= PairCount; pairId++)
+    public class MemoryGameEngine
     {
-        string imageName = $"card_{pairId}.png";
+        public const int PairCount = 8;
+        public const string CardBackImage = "card_back.png";
 
-        MemoryCard firstCard = new MemoryCard(nextId, pairId, imageName);
-        nextId++;
+        private readonly Random _random;
 
-        MemoryCard secondCard = new MemoryCard(nextId, pairId, imageName);
-        nextId++;
+        public List<MemoryCard> Cards { get; private set; }
 
-        Cards.Add(firstCard);
-        Cards.Add(secondCard);
-    }
-
-    ShuffleCards();
-}
-
-private void ShuffleCards()
-{
-    for (int i = Cards.Count - 1; i > 0; i--)
-    {
-        int randomIndex = _random.Next(i + 1);
-
-        MemoryCard temp = Cards[i];
-        Cards[i] = Cards[randomIndex];
-        Cards[randomIndex] = temp;
-    }
-}
-```
-
-### למה זה עובד
-- בכל סיבוב של הלולאה נוצרים **שני קלפים** עם אותו `pairId` ואותה תמונה, אבל עם `Id` שונה (`nextId`).
-- באלגוריתם הערבוב (Fisher-Yates), בכל צעד בוחרים אינדקס אקראי ומחליפים בין שני קלפים בעזרת משתנה עזר `temp` — בדיוק כמו שלומדים בשנה א' ב-C#.
-
----
-
-## בלוק 2 — בדיקת התאמה, סימון זוג ובדיקת ניצחון
-
-### מה משתנה
-אנחנו מוסיפים שלוש פעולות קצרות וברורות שמנהלות את חוקי המשחק: `IsMatch`, `MarkAsMatched`, ו-`AreAllCardsMatched`.
-
-### איפה זה נמצא ולמה
-`MemoryGameExample/Game/MemoryGameEngine.cs` — שמירת החוקים כאן מונעת שכפול קוד ומאפשרת לבדוק כל מקרה קצה בנפרד.
-
-### קטע הקוד
-
-```csharp
-public bool IsMatch(MemoryCard firstCard, MemoryCard secondCard)
-{
-    if (firstCard.Id == secondCard.Id)
-    {
-        return false;
-    }
-
-    return firstCard.PairId == secondCard.PairId;
-}
-
-public void MarkAsMatched(MemoryCard firstCard, MemoryCard secondCard)
-{
-    firstCard.IsMatched = true;
-    firstCard.IsFlipped = true;
-    secondCard.IsMatched = true;
-    secondCard.IsFlipped = true;
-}
-
-public bool AreAllCardsMatched()
-{
-    if (Cards.Count == 0)
-    {
-        return false;
-    }
-
-    foreach (MemoryCard card in Cards)
-    {
-        if (!card.IsMatched)
+        public MemoryGameEngine(Random? random = null)
         {
-            return false;
+            _random = random ?? new Random();
+            Cards = new List<MemoryCard>();
         }
-    }
 
-    return true;
+        // כאן תממשו בעצמכם את פעולות המשחק לפי הדרישות למטה
+    }
 }
 ```
 
-### למה זה עובד
-- התנאי `firstCard.Id == secondCard.Id` מגן מפני באג נפוץ: אם מישהו לוחץ פעמיים על **אותו קלף**, הוא לא יכול להתאים לעצמו.
-- לולאת ה-`foreach` ב-`AreAllCardsMatched` עוצרת מיד ברגע שהיא מוצאת קלף אחד שעדיין לא הותאם — ורק אם כל 16 הקלפים מותאמים היא מחזירה `true`.
-
-### אימות השלב
-- הריצו `dotnet test MemoryGameExample.Tests/MemoryGameExample.Tests.csproj` וודאו שכל 6 הבדיקות עוברות (`Passed: 6, Failed: 0`).
+### למה מעבירים `Random? random = null` לבנאי?
+- במשחק אמיתי קוראים `new MemoryGameEngine()` ומקבלים ערבוב אקראי בכל פעם.
+- בבדיקה אוטומטית אפשר לקרוא `new MemoryGameEngine(new Random(42))` כדי לקבל תוצאה צפויה שניתנת לשחזור.
 
 ---
 
-## משימה פתוחה לתלמיד (שלב 2)
+## משימה לביצוע לתלמיד (שלב 2)
 
 > [!IMPORTANT]
-> המשימה הבאה מגדירה **מה** המנוע צריך לתמוך בו, ללא הפתרון. יישמו אותה בקוד והוסיפו בדיקות מתאימות.
+> במשימה זו תכתבו בעצמכם את **כל לוגיקת מנוע המשחק** ואת **בדיקות היחידה** שמוכיחות שהוא עובד. אין כאן פתרון להעתקה — קראו את הדרישות והנחיות העזר ובנו כל פעולה צעד אחר צעד.
 
-1. הרחיבו את `MemoryGameEngine` כך שניתן יהיה להתחיל משחק בגדלים שונים של זוגות (ולא רק 8 זוגות קבועים), למשל 4 זוגות ללוח קטן או 8 זוגות ללוח מלא — תוך הגנה מפני ערכים לא תקינים (כגון 0, מספר שלילי, או מספר גדול ממספר התמונות הקיימות).
-2. הוסיפו למנוע יכולת לספור כמה זוגות כבר נמצאו וכמה זוגות עוד נשארו למצוא.
-3. כתבו לפחות **שתי בדיקות יחידה חדשות** בפרויקט `MemoryGameExample.Tests` שמוכיחות שהספירה וההגנה מפני קלט לא תקין עובדות כמצופה.
-4. **איך תבדקו שהצלחתם:** פקודת `dotnet test` מריצה את כל הבדיקות (הישנות והחדשות) וכולן עוברות בהצלחה.
+### חלק א' — מימוש הפעולות ב-`MemoryGameEngine` (`Game/MemoryGameEngine.cs`)
+ממשו במחלקה את הפעולות הבאות:
+
+1. **`StartNewGame()`**
+   - מאפסת את רשימת `Cards` לחפיסה חדשה.
+   - יוצרת בדיוק `PairCount` זוגות (8 זוגות = 16 קלפים): לכל `pairId` מ-1 עד 8 נוצרים **שני** אובייקטי `MemoryCard` עם אותה תמונה (`card_1.png` .. `card_8.png`) אך עם `Id` ייחודי שונה (1 עד 16).
+   - מערבבת את הרשימה בסיום.
+2. **`ShuffleCards()` (פעולה פרטית)**
+   - מערבבת את סדר האיברים ברשימה `Cards` בעזרת `_random`.
+   - **תנאי חשוב:** לאחר הערבוב חייבים להישאר בדיוק אותם 16 קלפים (אף קלף לא נעלם ואף קלף לא משוכפל).
+3. **`IsMatch(MemoryCard firstCard, MemoryCard secondCard)`**
+   - מחזירה `true` אך ורק אם שני הקלפים שייכים לאותו זוג **ואינם אותו הקלף עצמו**.
+4. **`MarkAsMatched(MemoryCard firstCard, MemoryCard secondCard)`**
+   - מעדכנת את שני הקלפים כך שיישארו מסומנים כפתוחים וכמותאמים.
+5. **`AreAllCardsMatched()`**
+   - מחזירה `true` רק אם החפיסה אינה ריקה וכל הקלפים בה כבר הותאמו.
+
+### חלק ב' — כתיבת בדיקות יחידה (`MemoryGameExample.Tests`)
+כתבו לפחות **5 בדיקות יחידה** (`[Fact]` ב-`xUnit`) שמוכיחות את ההתנהגות של המנוע במקרים הבאים:
+- משחק חדש מייצר בדיוק 16 קלפים, עם בדיוק 2 קלפים לכל `PairId` מ-1 עד 8.
+- כל הקלפים מתחילים סגורים ולא מותאמים.
+- `IsMatch` מחזירה `true` עבור שני קלפים שונים מאותו זוג, ו-`false` עבור זוגות שונים.
+- **מקרה קצה קריטי:** `IsMatch` מחזירה `false` אם מעבירים לה את **אותו קלף פעמיים**.
+- `AreAllCardsMatched` מחזירה `false` כשנשאר לפחות קלף אחד לא מותאם, ו-`true` כשכולם הותאמו.
+
+### הנחיות עזר (בלי לגלות את הקוד)
+- **איך מערבבים רשימה בלי באגים?** חשבו על מעבר בלולאה מסוף הרשימה (`Cards.Count - 1`) אחורה עד `1`: בכל צעד בוחרים אינדקס אקראי בין `0` ל-`i` (שימו לב שהפרמטר של `_random.Next(max)` אינו כולל את `max` עצמו!) ומחליפים בין שני האיברים בעזרת משתנה עזר `temp`.
+- **בדיקת `AreAllCardsMatched`:** אל תסתבכו עם LINQ — לולאת `foreach` פשוטה שעוצרת ומחזירה `false` ברגע שהיא מוצאת קלף אחד לא מותאם היא ברורה, מהירה ומדויקת.
+- **מבנה בדיקה ב-xUnit (Arrange -> Act -> Assert):** מכינים את המנוע (`Arrange`), מפעילים את הפעולה (`Act`), ובודקים עם `Assert.Equal` / `Assert.True` / `Assert.False` (`Assert`).
+
+### איך תבדקו שהצלחתם?
+- הריצו `dotnet test` וודאו שכל הבדיקות שכתבתם עוברות (`Failed: 0`).
+- הריצו `dotnet build` על פרויקט ה-MAUI וודאו `0 Error(s)` ו-`0 Warning(s)`.

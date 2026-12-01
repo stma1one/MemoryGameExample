@@ -1,18 +1,18 @@
 # שלב 3 — בניית לוח `4×4` ואנימציית היפוך קלף
 
-**ענף Git להשוואה:** `stage-3-board-and-flip`
+**ענף Git להשוואה (אחרי שסיימתם לנסות לבד):** `stage-3-board-and-flip`
 
 ## מטרת השלב
 
 - **מה נשיג בסוף השלב:** מסך `MainPage` מעוצב בעברית (`RightToLeft`) עם כותרת, לוח `4×4` של 16 קלפים המציגים את תמונת הגב, כפתור "התחל מחדש", ואנימציית סיבוב חלקה (`RotateYToAsync`) שחושפת את התמונה בלחיצה על קלף.
-- **מצב התחלתי:** יש לנו תמונות, `MemoryCard` ו-`MemoryGameEngine` שעובד ונבדק.
-- **למה זה הצעד הבא:** לפני שמוסיפים חוקי זוגות והשהיות, בונים את המסך ומוודאים שלחיצה על כל קלף בלוח הופכת אותו בצורה יפה ואמינה.
+- **מצב התחלתי:** יש לנו תמונות, `MemoryCard` ו-`MemoryGameEngine` שעובד ונבדק (שלב 2).
+- **למה זה הצעד הבא:** לפני שמוסיפים חוקי זוגות והשהיות, בונים את המסך ומוודאים שלחיצה על כל קלף בלוח הופכת אותו בצורה אמינה.
 
 ## מפת הדרך
 
 | מצב נוכחי | השלב הזה | השלב הבא | מושג מרכזי |
 | --- | --- | --- | --- |
-| מנוע משחק נבדק (`stage-2`) | פריסת `Grid` + כפתורי קלפים + היפוך | התאמת זוגות, השהיה וניצחון | `Grid` ב-XAML, יצירת פקדים בקוד, `Dictionary`, ו-`async/await` |
+| מנוע משחק נבדק (`stage-2`) | פריסת `Grid` + בניית 16 קלפים + היפוך | התאמת זוגות, השהיה וניצחון | `Grid` ב-XAML, יצירת פקדים בקוד, `Dictionary`, ו-`async/await` |
 
 ## מפת הבלוקים של המסך
 
@@ -28,135 +28,77 @@
 
 ---
 
-## בלוק 1 — שלד המסך ב-`MainPage.xaml`
+## עוגן התחלתי — שלד המסך ודוגמה לכפתור בודד
 
-### מה משתנה
-אנחנו מחלקים את המסך ל-3 שורות בעזרת `Grid`: כותרת למעלה (`Auto`), לוח המשחק במרכז (`*`), וכפתור "התחל מחדש" למטה (`Auto`).
-
-### איפה זה נמצא ולמה
-`MemoryGameExample/MainPage.xaml` — קובץ ה-XAML אחראי על המבנה הוויזואלי והפריסה של המסך.
-
-### קטע הקוד
+### 1. שלד הפריסה ב-`MainPage.xaml`
+מחלקים את המסך ל-3 שורות בעזרת `Grid`: כותרת למעלה (`Auto`), לוח המשחק במרכז (`*`), וכפתור "התחל מחדש" למטה (`Auto`):
 
 ```xml
 <ContentPage ... Title="משחק הזיכרון" FlowDirection="RightToLeft" BackgroundColor="#F8FAFC">
     <Grid RowDefinitions="Auto,*,Auto" Padding="20" RowSpacing="16">
-
-        <VerticalStackLayout Grid.Row="0" Spacing="4" HorizontalOptions="Center">
-            <Label Text="משחק הזיכרון" FontSize="28" FontAttributes="Bold" />
-            <Label Text="לחצו על קלף כדי להפוך אותו ולמצוא את כל 8 הזוגות" FontSize="14" />
-        </VerticalStackLayout>
-
-        <Grid x:Name="BoardGrid"
-              Grid.Row="1"
-              RowDefinitions="*,*,*,*"
-              ColumnDefinitions="*,*,*,*"
-              RowSpacing="10"
-              ColumnSpacing="10"
-              MaximumWidthRequest="420"
-              MaximumHeightRequest="420" />
-
-        <Button x:Name="RestartButton"
-                Grid.Row="2"
-                Text="התחל מחדש"
-                Clicked="OnRestartClicked" />
+        <!-- Row 0: כותרת והנחיה -->
+        <!-- Row 1: BoardGrid עם 4 שורות ו-4 עמודות שוות (*,*,*,*) -->
+        <!-- Row 2: כפתור RestartButton -->
     </Grid>
 </ContentPage>
 ```
 
 ![בלוק הכותרת של MainPage](../Images/MainPage-block1-header.png)
 
-![בלוק כפתור התחל מחדש](../Images/MainPage-block3-restart.png)
-
-### למה זה עובד
-- `FlowDirection="RightToLeft"` מתאים את המסך לעברית.
-- `RowDefinitions="*,*,*,*"` ו-`ColumnDefinitions="*,*,*,*"` מחלקים את `BoardGrid` ל-16 משבצות שוות בגודלן.
-- השם `x:Name="BoardGrid"` מאפשר לנו לגשת ללוח ישירות מתוך `MainPage.xaml.cs` ולהוסיף אליו כפתורים בלולאה.
-
----
-
-## בלוק 2 — יצירת 16 הקלפים בקוד (`BuildBoard`)
-
-### מה משתנה
-במקום לכתוב 16 כפתורים ידנית ב-XAML, לולאה אחת ב-`MainPage.xaml.cs` יוצרת 16 פקדי `ImageButton`, מחברת כל אחד לאירוע `Clicked`, וממקמת אותם בשורה ובעמודה המתאימות.
-
-### איפה זה נמצא ולמה
-`MemoryGameExample/MainPage.xaml.cs` — Code-Behind של המסך, שבו אנו מקשרים בין הכפתורים שעל המסך לבין אובייקטי `MemoryCard` במנוע.
-
-### קטע הקוד
-
-```csharp
-private readonly Dictionary<ImageButton, MemoryCard> _cardLookup = new Dictionary<ImageButton, MemoryCard>();
-
-private void BuildBoard()
-{
-    BoardGrid.Children.Clear();
-    _cardLookup.Clear();
-
-    for (int index = 0; index < _engine.Cards.Count; index++)
-    {
-        MemoryCard card = _engine.Cards[index];
-
-        ImageButton cardButton = new ImageButton
-        {
-            Source = MemoryGameEngine.CardBackImage,
-            Aspect = Aspect.AspectFit,
-            BackgroundColor = Colors.Transparent,
-            CornerRadius = 14,
-            Padding = 2
-        };
-
-        cardButton.Clicked += OnCardClicked;
-        _cardLookup[cardButton] = card;
-
-        int row = index / 4;
-        int column = index % 4;
-        BoardGrid.Add(cardButton, column, row);
-    }
-}
-```
-
 ![בלוק לוח 4×4 במודל HTML](../Images/MainPage-block2-board.png)
 
-### למה זה עובד
-- **`index / 4`** (חילוק שלם) מחשב את מספר השורה (0 עד 3), ו-**`index % 4`** (שארית) מחשב את מספר העמודה (0 עד 3).
-- **`Dictionary<ImageButton, MemoryCard>`** שומר קשר ישיר בין כל כפתור על המסך לבין הקלף שלו, כך שברגע הלחיצה אנחנו יודעים מיד איזה `MemoryCard` נלחץ.
+![בלוק כפתור התחל מחדש](../Images/MainPage-block3-restart.png)
 
----
-
-## בלוק 3 — אנימציית סיבוב הקלף (`FlipCardAsync`)
-
-### מה משתנה
-כאשר לוחצים על קלף סגור, הוא מסתובב ל-90 מעלות, מחליף את התמונה שלו בזמן שהוא "על הצד", ואז חוזר ל-0 מעלות.
-
-### איפה זה נמצא ולמה
-`MemoryGameExample/MainPage.xaml.cs` — אנימציה היא פעולה ויזואלית של ה-UI ולכן שייכת לדף.
-
-### קטע הקוד
+### 2. דוגמה קטנה: איך יוצרים `ImageButton` אחד בקוד ומוסיפים ל-`Grid`
+במקום לכתוב 16 כפתורים ידנית ב-XAML, אפשר ליצור כפתור אחד בקוד ולהוסיף אותו לעמודה ושורה ב-`BoardGrid`:
 
 ```csharp
-private async Task FlipCardAsync(ImageButton cardButton, string newImageSource)
+ImageButton cardButton = new ImageButton
 {
-    await cardButton.RotateYToAsync(90, 120);
-    cardButton.Source = newImageSource;
-    await cardButton.RotateYToAsync(0, 120);
-}
+    Source = MemoryGameEngine.CardBackImage,
+    Aspect = Aspect.AspectFit,
+    BackgroundColor = Colors.Transparent,
+    CornerRadius = 14
+};
+
+BoardGrid.Add(cardButton, column, row);
 ```
-
-### למה זה עובד
-- המילה **`await`** עוצרת את המשך הפונקציה (בלי להקפיא את האפליקציה!) עד שחצי הסיבוב הראשון מסתיים.
-- רק כשהקלף ב-`90°` התמונה מתחלפת, ואז מתחיל החצי השני חזרה ל-`0°` — וכך נוצרת אשליה אמיתית של היפוך קלף.
-
-### אימות השלב
-- הריצו את האפליקציה (או `dotnet build`): כל 16 הקלפים מופיעים עם תמונת גב, לחיצה על קלף הופכת אותו באנימציה, ולחיצה על "התחל מחדש" מאפסת ומערבבת מחדש.
 
 ---
 
-## משימה פתוחה לתלמיד (שלב 3)
+## משימה לביצוע לתלמיד (שלב 3)
 
 > [!IMPORTANT]
-> המשימה הבאה מגדירה **מה** צריך להתווסף למסך ולאנימציה, ללא קוד פתרון. יישמו את מה שלמדתם בשלב זה.
+> המשימה הזו היא **בניית המסך, לוח הקלפים והאנימציה במלואם**. השתמשו בעוגן ההתחלתי ובהנחיות למטה כדי לממש את הפעולות בעצמכם.
 
-1. שפרו את תחושת הלחיצה על הקלף כך שבזמן ההיפוך הקלף גם יקבל אפקט ויזואלי קטן נוסף (למשל שינוי גודל עדין או הדגשת מסגרת כשהוא פתוח) ויחזור למצב רגיל כשהוא נסגר.
-2. הוסיפו למסך `MainPage` אזור טקסט קצר שמציג למשתמש הודעת מצב כללית (למשל `"בחרו קלף ראשון"` בתחילת המשחק), שמתעדכנת מחדש כאשר לוחצים על "התחל מחדש".
-3. **איך תבדקו שהצלחתם:** הפרויקט נבנה ללא שגיאות, בלחיצה על קלף רואים גם את הסיבוב וגם את האפקט שהוספתם, ולחיצה על "התחל מחדש" מחזירה גם את הלוח וגם את הודעת המצב להתחלה.
+### חלק א' — עיצוב `MainPage.xaml`
+1. הגדירו בדף `FlowDirection="RightToLeft"` ו-`Grid` ראשי בן 3 שורות (`Auto,*,Auto`).
+2. הוסיפו ב-`Grid.Row="0"` כותרת והסבר קצר למשחק.
+3. הוסיפו ב-`Grid.Row="1"` את `BoardGrid` (`x:Name="BoardGrid"`) עם 4 שורות ו-4 עמודות שוות (`*,*,*,*`), מרווחים בין הקלפים, ורוחב/גובה מרביים כדי שהלוח יישאר ריבועי ונעים לעין גם במסך רחב.
+4. הוסיפו ב-`Grid.Row="2"` כפתור "התחל מחדש" שמחובר לאירוע `Clicked="OnRestartClicked"`.
+
+### חלק ב' — בניית הלוח בקוד (`BuildBoard` ב-`MainPage.xaml.cs`)
+1. החזיקו בדף מופע של `MemoryGameEngine` ומילון (`Dictionary<ImageButton, MemoryCard>`) שמקשר בין כל כפתור על המסך לאובייקט הקלף שלו.
+2. ממשו את `BuildBoard()` כך ש:
+   - מנקה את הילדים הקודמים של `BoardGrid` ואת המילון (כדי ש"התחל מחדש" לא ידביק כפתורים חדשים על ישנים!).
+   - עוברת בלולאה על כל 16 הקלפים של `_engine.Cards`, יוצרת לכל קלף `ImageButton` עם תמונת הגב, מחברת אותו ל-`OnCardClicked`, שומרת אותו במילון, ומוסיפה אותו למשבצת המתאימה ב-`4×4`.
+
+### חלק ג' — אנימציית היפוך קלף (`FlipCardAsync` ו-`OnCardClicked`)
+1. ממשו פעולה אסינכרונית `FlipCardAsync(ImageButton cardButton, string newImageSource)` שמחזירה `Task`:
+   - מסובבת את הכפתור סביב ציר Y ל-`90` מעלות (`RotateYToAsync`).
+   - מחליפה את `cardButton.Source` לתמונה החדשה בדיוק כשהקלף "על הצד".
+   - מסובבת את הכפתור חזרה ל-`0` מעלות.
+2. ב-`OnCardClicked`: אתרו את ה-`ImageButton` שנלחץ ואת ה-`MemoryCard` שלו מתוך המילון. אם הקלף כבר פתוח — התעלמו מהלחיצה; אחרת סמנו אותו כפתוח והפעילו את `FlipCardAsync`.
+3. חברו את `OnRestartClicked` כך שיתחיל משחק חדש ויבנה את הלוח מחדש.
+
+### הנחיות עזר (בלי לגלות את הקוד)
+- **איך ממירים אינדקס חד-ממדי (`0..15`) לשורה ועמודה בלוח `4×4`?**
+  בדקו עם דוגמאות: עבור `index = 0` צריך `(row=0, col=0)`, עבור `index = 3` צריך `(0, 3)`, עבור `index = 4` צריך `(1, 0)`, ועבור `index = 15` צריך `(3, 3)`. אילו שתי פעולות חשבון שלמות (`/` ו-`%`) נותנות בדיוק את זה?
+- **שימו לב ל-`BoardGrid.Add(view, column, row)`:** ב-.NET MAUI הפרמטר הראשון אחרי הפקד הוא **העמודה (`column`)** ורק אחריו **השורה (`row`)**.
+- **למה `await` קריטי ב-`FlipCardAsync`?** בלי `await` לפני החלפת התמונה, הסיבוב והחלפת התמונה יקרו בו-זמנית והשחקן יראה את התמונה מתחלפת מוקדם מדי.
+
+### איך תבדקו שהצלחתם?
+- הריצו את האפליקציה (ובדקו `dotnet build` עם `0 Warning(s)` ו-`0 Error(s)`).
+- ודאו שמופיעים בדיוק 16 קלפים ב-4 שורות ו-4 עמודות, כולם מציגים תמונת גב.
+- לחצו על כמה קלפים שונים וודאו שכל קלף מסתובב חלק ומגלה את התמונה שלו, ושלחיצה חוזרת על קלף שכבר פתוח לא עושה כלום.
+- לחצו על "התחל מחדש" וודאו שכל הקלפים מתהפכים חזרה לגב ובסדר מעורבב חדש.
