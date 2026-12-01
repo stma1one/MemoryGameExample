@@ -1,0 +1,16 @@
+# Visual Studio / .NET
+.vs/
+bin/
+obj/
+TestResults/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.cache
+
+# OS / Temp
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
