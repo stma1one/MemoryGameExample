@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workflow — משחק הזיכרון ב-.NET MAUI</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: #0f172a; font-family: "Segoe UI", Arial, sans-serif; color: #0f172a; }
+    [data-guide-overview] { width: 820px; margin: auto; padding: 20px; border-radius: 24px; background: #f8fafc; box-shadow: 0 18px 48px rgba(2, 6, 23, 0.45); }
+    .title { text-align: center; margin: 0 0 16px; color: #1e1b4b; font-size: 24px; }
+    [data-guide-block] { position: relative; margin: 14px 0; padding: 22px 18px 18px; border: 2px dashed #6366f1; border-radius: 18px; background: #ffffff; }
+    [data-guide-block]::before { content: attr(data-guide-block); position: absolute; top: 6px; inset-inline-end: 12px; color: #4338ca; font-size: 11px; font-weight: 700; direction: ltr; }
+    h2 { margin: 0 0 12px; font-size: 17px; color: #1e1b4b; }
+    .row { display: flex; gap: 10px; align-items: stretch; justify-content: space-between; }
+    .step { flex: 1; padding: 12px; border-radius: 14px; background: #eef2ff; border: 2px solid #c7d2fe; text-align: center; }
+    .step strong { display: block; color: #312e81; font-size: 14px; margin-bottom: 4px; }
+    .step code { display: inline-block; margin-top: 6px; padding: 2px 6px; border-radius: 6px; background: #ffffff; color: #4338ca; font-size: 11px; direction: ltr; }
+    .arrow { display: flex; align-items: center; font-size: 20px; font-weight: bold; color: #6366f1; }
+    .layer-box { flex: 1; padding: 14px; border-radius: 14px; text-align: center; border: 2px solid; }
+    .ui { background: #ecfeff; border-color: #06b6d4; }
+    .engine { background: #fef3c7; border-color: #f59e0b; }
+    .model { background: #dcfce7; border-color: #22c55e; }
+    .layer-box strong { display: block; font-size: 15px; margin-bottom: 6px; }
+    .layer-box p { margin: 0; font-size: 12px; color: #334155; }
+    .flow-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .flow-node { padding: 10px; border-radius: 12px; background: #f1f5f9; border: 1.5px solid #cbd5e1; text-align: center; font-size: 12px; }
+    .flow-node.match { background: #dcfce7; border-color: #16a34a; }
+    .flow-node.mismatch { background: #ffe4e6; border-color: #e11d48; }
+    .flow-node.win { background: #fef9c3; border-color: #ca8a04; }
+  </style>
+</head>
+<body>
+  <main data-guide-overview>
+    <h1 class="title">מפת עבודה (Workflow) — בניית משחק הזיכרון ללא MVVM</h1>
+
+    <section data-guide-block="stages-flow">
+      <h2>1. שלבי הפיתוח וענפי Git</h2>
+      <div class="row">
+        <div class="step">
+          <strong>שלב 1</strong>
+          תמונות + מודל קלף
+          <code>stage-1-assets-and-model</code>
+        </div>
+        <div class="arrow">←</div>
+        <div class="step">
+          <strong>שלב 2</strong>
+          מנוע המשחק ובדיקות
+          <code>stage-2-game-engine</code>
+        </div>
+        <div class="arrow">←</div>
+        <div class="step">
+          <strong>שלב 3</strong>
+          לוח 4×4 ואנימציית היפוך
+          <code>stage-3-board-and-flip</code>
+        </div>
+        <div class="arrow">←</div>
+        <div class="step">
+          <strong>שלב 4</strong>
+          זוגות, השהיה וניצחון
+          <code>stage-4-matching-and-win</code>
+        </div>
+      </div>
+    </section>
+
+    <section data-guide-block="architecture">
+      <h2>2. חלוקת האחריות בפרויקט (ללא MVVM)</h2>
+      <div class="row">
+        <div class="layer-box ui">
+          <strong>MainPage.xaml + .cs</strong>
+          <p>תצוגת הלוח, לחיצות המשתמש, אנימציית סיבוב והודעת סיום</p>
+        </div>
+        <div class="arrow">⇄</div>
+        <div class="layer-box engine">
+          <strong>MemoryGameEngine</strong>
+          <p>יצירת 8 זוגות, ערבוב אקראי, בדיקת התאמה ובדיקת ניצחון</p>
+        </div>
+        <div class="arrow">⇄</div>
+        <div class="layer-box model">
+          <strong>MemoryCard</strong>
+          <p>נתוני קלף בודד: Id, PairId, ImageFileName, IsFlipped, IsMatched</p>
+        </div>
+      </div>
+    </section>
+
+    <section data-guide-block="turn-flow">
+      <h2>3. זרימת תור במשחק (OnCardClicked)</h2>
+      <div class="flow-grid">
+        <div class="flow-node"><strong>1. קלף ראשון</strong><br>נפתח ונשמר ב-<code dir="ltr">_firstCard</code></div>
+        <div class="flow-node"><strong>2. קלף שני</strong><br>נפתח + נועל לחיצות (<code dir="ltr">_isWaitingForMismatch</code>)</div>
+        <div class="flow-node match"><strong>3א. יש התאמה</strong><br>מסמנים כזוג פתוח + בודקים ניצחון</div>
+        <div class="flow-node mismatch"><strong>3ב. אין התאמה</strong><br>ממתינים 800ms והופכים חזרה לגב</div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
