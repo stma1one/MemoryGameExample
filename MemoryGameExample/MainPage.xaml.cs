@@ -8,6 +8,10 @@ namespace MemoryGameExample
         private readonly MemoryGameEngine _engine = new MemoryGameEngine();
         private readonly Dictionary<ImageButton, MemoryCard> _cardLookup = new Dictionary<ImageButton, MemoryCard>();
 
+        private ImageButton? _firstButton;
+        private MemoryCard? _firstCard;
+        private bool _isWaitingForMismatch;
+
         public MainPage()
         {
             InitializeComponent();
@@ -16,6 +20,10 @@ namespace MemoryGameExample
 
         private void StartNewGame()
         {
+            _firstButton = null;
+            _firstCard = null;
+            _isWaitingForMismatch = false;
+
             _engine.StartNewGame();
             BuildBoard();
         }
@@ -49,6 +57,11 @@ namespace MemoryGameExample
 
         private async void OnCardClicked(object? sender, EventArgs e)
         {
+            if (_isWaitingForMismatch)
+            {
+                return;
+            }
+
             if (sender is not ImageButton clickedButton)
             {
                 return;
@@ -56,13 +69,50 @@ namespace MemoryGameExample
 
             MemoryCard clickedCard = _cardLookup[clickedButton];
 
-            if (clickedCard.IsFlipped)
+            if (clickedCard.IsFlipped || clickedCard.IsMatched)
             {
                 return;
             }
 
             clickedCard.IsFlipped = true;
             await FlipCardAsync(clickedButton, clickedCard.ImageFileName);
+
+            if (_firstCard == null || _firstButton == null)
+            {
+                _firstCard = clickedCard;
+                _firstButton = clickedButton;
+                return;
+            }
+
+            _isWaitingForMismatch = true;
+
+            if (_engine.IsMatch(_firstCard, clickedCard))
+            {
+                _engine.MarkAsMatched(_firstCard, clickedCard);
+                _firstCard = null;
+                _firstButton = null;
+                _isWaitingForMismatch = false;
+
+                if (_engine.AreAllCardsMatched())
+                {
+                    await DisplayAlertAsync("כל הכבוד!", "מצאתם את כל 8 הזוגות!", "אישור");
+                }
+
+                return;
+            }
+
+            await Task.Delay(800);
+
+            _firstCard.IsFlipped = false;
+            clickedCard.IsFlipped = false;
+
+            await Task.WhenAll(
+                FlipCardAsync(_firstButton, MemoryGameEngine.CardBackImage),
+                FlipCardAsync(clickedButton, MemoryGameEngine.CardBackImage));
+
+            _firstCard = null;
+            _firstButton = null;
+            _isWaitingForMismatch = false;
         }
 
         private async Task FlipCardAsync(ImageButton cardButton, string newImageSource)
@@ -74,6 +124,11 @@ namespace MemoryGameExample
 
         private void OnRestartClicked(object? sender, EventArgs e)
         {
+            if (_isWaitingForMismatch)
+            {
+                return;
+            }
+
             StartNewGame();
         }
     }
