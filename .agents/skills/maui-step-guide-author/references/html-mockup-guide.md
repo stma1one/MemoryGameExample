@@ -56,4 +56,10 @@ Learning/Images/Dashboard-block3-actions.png
 Learning/Images/Dashboard-snapshots.json
 ```
 
-Use a different `--overview-selector` or `--block-selector` only when the supplied attributes cannot be used. The tool exits with an error if the overview selector matches anything other than one element or if no blocks are found.
+Use a different `--overview-selector` or `--block-selector` only when the supplied attributes cannot be used. The tool exits with an error if the overview selector matches anything other than one element, if no blocks are found, or if any captured element overflows the viewport horizontally.
+
+## Mobile Screens vs. Wide Diagrams
+
+- For **mobile screen mockups**, keep `[data-guide-overview]` within `width: min(390px, 100%)` so it renders cleanly at the default `430px` viewport.
+- For **wide diagrams** (workflow charts, architecture layers, or multi-column decks), the capture script automatically expands the viewport to fit `[data-guide-overview]`'s `scrollWidth` + `64px` padding, or you can pass `--viewport-width 900` explicitly.
+- In RTL (`dir="rtl"`) mockups, avoid fixed widths larger than the viewport without auto-expansion, because horizontal overflow clips the left edge of the captured PNG. Always visually inspect the generated PNGs before compiling the PDF.

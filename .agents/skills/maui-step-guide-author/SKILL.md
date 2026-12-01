@@ -120,7 +120,7 @@ Before presenting a guide or book as complete, verify that:
 
 - the roadmap reflects the project's current state and the user's agreed end goal;
 - each code block maps to an actual source file and has a reason for its placement;
-- snapshots are present for visual blocks and clearly labelled as HTML models;
+- snapshots are present for visual blocks, clearly labelled as HTML models, and visually inspected (at least overview and wide blocks) to verify zero viewport clipping;
 - Markdown references resolve and no template placeholder remains in a completed artifact;
 - the book validation report passes; and
 - the parent workflow's build, test, and learning-documentation checks have evidence.
