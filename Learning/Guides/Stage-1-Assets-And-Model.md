@@ -101,8 +101,9 @@ namespace MemoryGameExample.Models
    - מקבלת את הנתונים הקבועים של הקלף (`id`, `pairId`, `imageFileName`).
    - מאתחלת את הקלף למצב ההתחלתי של משחק חדש (סגור ולא מותאם).
 3. **פעולות לניהול מצב הקלף (חשיבה עצמאית):**
-   - הוסיפו למחלקה פעולה שמחזירה את שם התמונה שצריכה להיות מוצגת **כרגע** (גב או תמונת הקלף — בהתאם למצב הקלף).
-   - הוסיפו פעולה שמאפסת את הקלף למצב התחלתי, ופעולה שמונעת "סגירה" של קלף שכבר סומן כמותאם (`IsMatched == true`).
+   - **`GetCurrentImage(string cardBackImage)`** — מחזירה `string` עם שם התמונה שצריכה להיות מוצגת **כרגע** (`ImageFileName` אם הקלף פתוח או מותאם, אחרת `cardBackImage`).
+   - **`Reset()`** — מאפסת את הקלף למצב התחלתי (`IsFlipped = false`, `IsMatched = false`).
+   - **`Close()`** — סוגרת קלף פתוח (`IsFlipped = false`), אך **אינה משנה כלום** אם הקלף כבר סומן כמותאם (`IsMatched == true`).
 
 ### הנחיות עזר (בלי לגלות את הקוד)
 - **למה צריך גם `Id` וגם `PairId`?** חשבו מה יקרה בשלב 2 אם שחקן ילחץ פעמיים על **אותו קלף בדיוק** — איך המנוע יבדיל בינו לבין הקלף התאום שלו?
@@ -122,8 +123,8 @@ namespace MemoryGameExample.Models
 | # | תסריט בדיקה | פעולה לביצוע | תוצאה מצופה |
 | --- | --- | --- | --- |
 | 1 | בנייה נקייה | לחצו `Build -> Rebuild Solution` ב-Visual Studio | הבנייה מסתיימת עם `0 Errors` וללא שגיאות על תמונות |
-| 2 | יצירת קלף חדש | צרו אובייקט `MemoryCard` עם `Id=1, PairId=1, ImageFileName="card_1.png"` ובדקו את ערכיו ב-Debugger | `IsFlipped == false`, `IsMatched == false`, והתמונה המוצגת היא `card_back.png` |
-| 3 | פתיחת קלף | שנו את מצב הקלף לפתוח ובדקו איזו תמונה מוצגת | `IsFlipped == true` והתמונה המוצגת היא `"card_1.png"` |
-| 4 | הגנה על קלף מותאם | סמנו את הקלף כמותאם (`IsMatched = true`) ונסו להפעיל עליו את פעולת הסגירה | הקלף נשאר פתוח (`IsFlipped == true`) ואינו חוזר לתמונת הגב |
-| 5 | איפוס קלף | הפעילו את פעולת האיפוס על קלף פתוח/מותאם | `IsFlipped == false` ו-`IsMatched == false` |
+| 2 | יצירת קלף חדש | צרו אובייקט `MemoryCard` עם `Id=1, PairId=1, ImageFileName="card_1.png"` וקראו ל-`GetCurrentImage("card_back.png")` | `IsFlipped == false`, `IsMatched == false`, ו-`GetCurrentImage` מחזירה `"card_back.png"` |
+| 3 | פתיחת קלף | שנו `IsFlipped = true` וקראו ל-`GetCurrentImage("card_back.png")` | `GetCurrentImage` מחזירה `"card_1.png"` |
+| 4 | הגנה על קלף מותאם | סמנו `IsMatched = true` וקראו ל-`Close()` | הקלף נשאר פתוח (`IsFlipped == true`) ו-`GetCurrentImage` עדיין מחזירה `"card_1.png"` |
+| 5 | איפוס קלף | קראו ל-`Reset()` על קלף פתוח/מותאם | `IsFlipped == false` ו-`IsMatched == false` |
 | 6 | הבחנה בין שני קלפי זוג | צרו שני קלפים לאותו זוג (`Id=1` ו-`Id=2`, לשניהם `PairId=1`) | הערכים של `PairId` ו-`ImageFileName` זהים, אך `Id` שונה |
