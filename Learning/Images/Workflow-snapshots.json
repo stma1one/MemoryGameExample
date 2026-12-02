@@ -1,0 +1,19 @@
+{
+  "screen": "Workflow",
+  "mockup": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Mockups\\Workflow.html",
+  "overview": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Images\\Workflow-overview.png",
+  "blocks": [
+    {
+      "name": "stages-flow",
+      "path": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Images\\Workflow-block1-stages-flow.png"
+    },
+    {
+      "name": "architecture",
+      "path": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Images\\Workflow-block2-architecture.png"
+    },
+    {
+      "name": "turn-flow",
+      "path": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Images\\Workflow-block3-turn-flow.png"
+    }
+  ]
+}

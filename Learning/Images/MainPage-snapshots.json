@@ -1,0 +1,19 @@
+{
+  "screen": "MainPage",
+  "mockup": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Mockups\\MainPage.html",
+  "overview": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Images\\MainPage-overview.png",
+  "blocks": [
+    {
+      "name": "header",
+      "path": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Images\\MainPage-block1-header.png"
+    },
+    {
+      "name": "board",
+      "path": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Images\\MainPage-block2-board.png"
+    },
+    {
+      "name": "restart",
+      "path": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Images\\MainPage-block3-restart.png"
+    }
+  ]
+}
