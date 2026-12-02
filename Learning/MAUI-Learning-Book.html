@@ -904,6 +904,23 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li>במשחק אמיתי קוראים <code>new MemoryGameEngine()</code> ומקבלים ערבוב אקראי בכל פעם.</li>
 <li>בבדיקה אוטומטית אפשר לקרוא <code>new MemoryGameEngine(new Random(42))</code> כדי לקבל תוצאה צפויה שניתנת לשחזור.</li>
 </ul>
+<h3>איך עובד אלגוריתם הערבוב Fisher-Yates? (הסבר לתלמידי י&quot;א)</h3>
+<p>כשרוצים לערבב חפיסת קלפים בצורה הוגנת — כזו שבה <strong>לכל קלף יש סיכוי שווה בדיוק</strong> להגיע לכל מקום בלוח, ובלי שיאבד או ישתכפל אף קלף — משתמשים באלגוריתם הקלאסי <strong>Fisher-Yates</strong>.</p>
+<p><strong>הרעיון המרכזי (במילים פשוטות):</strong>
+דמיינו שיש לכם שורה של 4 קלפים: <code>[A, B, C, D]</code> (באינדקסים <code>0, 1, 2, 3</code>).
+אנחנו עוברים מהסוף להתחלה, ובכל צעד &quot;נועלים&quot; את הקלף שיגיע למקום האחרון שנותר:</p>
+<ol>
+<li><strong>צעד 1 (<code>i = 3</code>):</strong> מגרילים אינדקס אקראי בין <code>0</code> ל-<code>3</code> (כולל <code>3</code> — כלומר גם הקלף שבמקום <code>3</code> יכול להישאר במקומו!). נניח שיצא <code>1</code> (<code>B</code>). מחליפים בין מקום <code>3</code> למקום <code>1</code> -&gt; <code>[A, D, C, | B]</code>. מעכשיו <code>B</code> נעול במקום <code>3</code>.</li>
+<li><strong>צעד 2 (<code>i = 2</code>):</strong> מגרילים אינדקס אקראי רק מהחלק שעוד לא ננעל — בין <code>0</code> ל-<code>2</code>. נניח שיצא <code>0</code> (<code>A</code>). מחליפים בין מקום <code>2</code> למקום <code>0</code> -&gt; <code>[C, D, | A, B]</code>. מעכשיו <code>A</code> נעול במקום <code>2</code>.</li>
+<li><strong>צעד 3 (<code>i = 1</code>):</strong> מגרילים אינדקס אקראי בין <code>0</code> ל-<code>1</code>. נניח שיצא <code>1</code> (<code>D</code>). מחליפים בין <code>1</code> ל-<code>1</code> (נשאר במקומו) -&gt; <code>[C, | D, A, B]</code>.</li>
+<li><strong>עוצרים ב-<code>i = 1</code>:</strong> לקלף האחרון שנשאר במקום <code>0</code> כבר אין עם מי להתחלף, ולכן אין צורך לבדוק <code>i = 0</code>.</li>
+</ol>
+<p><strong>למה זה אלגוריתם מעולה?</strong></p>
+<ul>
+<li><strong>הוגן לחלוטין:</strong> לכל אחד מ-16 הקלפים יש סיכוי של <code>1/16</code> להגיע למקום האחרון, ואז <code>1/15</code> למקום שלפניו, וכן הלאה — כל סידור אפשרי של הלוח מקבל בדיוק אותה הסתברות.</li>
+<li><strong>בלי בזבוז זיכרון ובלי שכפולים:</strong> הערבוב מתבצע <strong>במקום</strong> (<code>In-Place</code>) על ידי החלפת שני איברים (<code>Swap</code>) בעזרת משתנה עזר <code>temp</code> — אף קלף לא נמחק ואף קלף לא מוכפל.</li>
+<li><strong>נקודה חשובה ב-C#:</strong> המתודה <code>_random.Next(maxValue)</code> מגרילה מספר שלם בין <code>0</code> לבין <code>maxValue - 1</code> (לא כולל <code>maxValue</code>). לכן כדי לכלול גם את האינדקס <code>i</code> עצמו בהגרלה, צריך להעביר ל-<code>Next</code> את <strong><code>i + 1</code></strong>.</li>
+</ul>
 <hr />
 <h2>משימה לביצוע לתלמיד (שלב 2)</h2>
 <div class="callout callout-important"><div class="callout-icon">⚠️</div><div class="callout-content"><p>במשימה זו תכתבו בעצמכם את <strong>כל לוגיקת מנוע המשחק</strong> ותבדקו אותה ידנית באמצעות ה-Debugger וחלון ה-Output של Visual Studio. אין כאן פתרון להעתקה — קראו את הדרישות והנחיות העזר ובנו כל פעולה צעד אחר צעד.</p>
@@ -942,8 +959,8 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </ol>
 <h3>הנחיות עזר (בלי לגלות את הקוד)</h3>
 <ul>
-<li><strong>איך מערבבים רשימה בלי באגים?</strong> חשבו על מעבר בלולאה מסוף הרשימה (<code>Cards.Count - 1</code>) אחורה עד <code>1</code>: בכל צעד בוחרים אינדקס אקראי בין <code>0</code> ל-<code>i</code> (שימו לב שהפרמטר של <code>_random.Next(max)</code> אינו כולל את <code>max</code> עצמו!) ומחליפים בין שני האיברים בעזרת משתנה עזר <code>temp</code>.</li>
-<li><strong>בדיקת <code>AreAllCardsMatched</code>:</strong> אל תסתבכו עם LINQ — לולאת <code>foreach</code> פשוטה שעוצרת ומחזירה <code>false</code> ברגע שהיא מוצאת קלף אחד לא מותאם היא ברורה, מהירה ומדויקת.</li>
+<li><strong>מימוש <code>ShuffleCards()</code>:</strong> יישמו את אלגוריתם <strong>Fisher-Yates</strong> שמוסבר למעלה (לולאה מ-<code>Cards.Count - 1</code> אחורה עד <code>1</code>, הגרלת אינדקס עם <code>_random.Next(i + 1)</code>, והחלפה בין שני האיברים בעזרת משתנה עזר <code>temp</code>).</li>
+<li><strong>מימוש <code>AreAllCardsMatched()</code> (בחירה חופשית — LINQ או לולאה):</strong> אפשר לממש זאת בשורה אחת קריאה באמצעות <strong>LINQ</strong> (למשל <code>Cards.All(card =&gt; ...)</code> יחד עם בדיקה שהרשימה אינה ריקה — שימו לב ש-<code>All()</code> על רשימה ריקה מחזיר <code>true</code>!), <strong>או</strong> באמצעות לולאת <code>foreach</code> רגילה. בחרו בדרך שנוחה וברורה לכם יותר.</li>
 <li><strong>תיעוד קוד (<code>/// &lt;summary&gt;</code>) ו-<code>try-catch</code>:</strong> תעדו כל פעולה במנוע ב-<code>/// &lt;summary&gt;</code>. גם כאן <strong>אין צורך ב-<code>try-catch</code></strong> — זו לוגיקה טהורה בזיכרון; עדיף לכתוב תנאי הגנה ברורים (כמו בדיקת <code>Cards.Count == 0</code> ו-<code>firstCard.Id == secondCard.Id</code>) במקום לבלוע שגיאות.</li>
 </ul>
 <h3>תסריטי בדיקה ידניים (לביצוע ב-Visual Studio)</h3>
