@@ -1,0 +1,23 @@
+{
+  "screen": "FisherYates",
+  "mockup": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Mockups\\FisherYates.html",
+  "overview": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Images\\FisherYates-overview.png",
+  "blocks": [
+    {
+      "name": "start",
+      "path": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Images\\FisherYates-block1-start.png"
+    },
+    {
+      "name": "step-1",
+      "path": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Images\\FisherYates-block2-step-1.png"
+    },
+    {
+      "name": "step-2",
+      "path": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Images\\FisherYates-block3-step-2.png"
+    },
+    {
+      "name": "step-3",
+      "path": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Images\\FisherYates-block4-step-3.png"
+    }
+  ]
+}

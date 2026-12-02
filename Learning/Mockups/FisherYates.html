@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>המחשת אלגוריתם Fisher-Yates — ערבוב קלפים</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: #0f172a; font-family: "Segoe UI", Arial, sans-serif; color: #0f172a; }
+    [data-guide-overview] { width: 780px; margin: auto; padding: 22px; border-radius: 24px; background: #f8fafc; box-shadow: 0 18px 48px rgba(2, 6, 23, 0.45); }
+    h1 { text-align: center; margin: 0 0 6px; font-size: 22px; color: #1e1b4b; }
+    .subtitle { text-align: center; margin: 0 0 16px; font-size: 13px; color: #475569; }
+    [data-guide-block] { position: relative; margin: 12px 0; padding: 16px 16px 14px; border: 2px dashed #6366f1; border-radius: 16px; background: #ffffff; }
+    [data-guide-block]::before { content: attr(data-guide-block); position: absolute; top: 6px; inset-inline-end: 12px; color: #4338ca; font-size: 10px; font-weight: 700; direction: ltr; }
+    .step-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .step-info { flex: 1; }
+    .step-info h2 { margin: 0 0 4px; font-size: 15px; color: #1e1b4b; }
+    .step-info p { margin: 0; font-size: 12.5px; color: #334155; line-height: 1.5; }
+    .step-info code { background: #eef2ff; color: #3730a3; padding: 1px 5px; border-radius: 5px; font-size: 12px; direction: ltr; display: inline-block; }
+    .cards { display: flex; direction: ltr; gap: 10px; align-items: flex-end; }
+    .slot { text-align: center; width: 68px; }
+    .idx { font-size: 11px; font-weight: bold; color: #64748b; margin-bottom: 4px; }
+    .card { width: 68px; height: 68px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 26px; font-weight: bold; border: 3px solid; position: relative; }
+    .card span { font-size: 10px; font-weight: 700; margin-top: 2px; }
+    .sun { background: #fef3c7; border-color: #f59e0b; color: #d97706; }
+    .moon { background: #e0e7ff; border-color: #4f46e5; color: #4f46e5; }
+    .heart { background: #ffe4e6; border-color: #e11d48; color: #e11d48; }
+    .star { background: #fef9c3; border-color: #ca8a04; color: #ca8a04; }
+    .swap { box-shadow: 0 0 0 4px #6366f1; }
+    .locked { opacity: 0.92; box-shadow: 0 0 0 4px #22c55e; }
+    .tag { display: inline-block; margin-top: 5px; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: 700; }
+    .tag-swap { background: #e0e7ff; color: #3730a3; }
+    .tag-lock { background: #dcfce7; color: #15803d; }
+    .tag-empty { visibility: hidden; }
+    .legend { display: flex; justify-content: center; gap: 18px; margin-top: 12px; font-size: 12px; color: #334155; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+    .dot-swap { background: #6366f1; }
+    .dot-lock { background: #22c55e; }
+  </style>
+</head>
+<body>
+  <main data-guide-overview>
+    <h1>איך עובד אלגוריתם Fisher-Yates? (דוגמה על 4 קלפים)</h1>
+    <p class="subtitle">עוברים מהאינדקס האחרון אחורה, מגרילים קלף מהחלק הפתוח, מחליפים ביניהם — ונועלים את המיקום</p>
+
+    <section data-guide-block="start">
+      <div class="step-row">
+        <div class="step-info">
+          <h2>מצב התחלתי (לפני ערבוב)</h2>
+          <p>4 קלפים מסודרים באינדקסים <code>0</code> עד <code>3</code>. כל המקומות עדיין פתוחים להגרלה.</p>
+        </div>
+        <div class="cards">
+          <div class="slot"><div class="idx">[0]</div><div class="card sun">☀<span>A</span></div><div class="tag tag-empty">.</div></div>
+          <div class="slot"><div class="idx">[1]</div><div class="card moon">☾<span>B</span></div><div class="tag tag-empty">.</div></div>
+          <div class="slot"><div class="idx">[2]</div><div class="card heart">♥<span>C</span></div><div class="tag tag-empty">.</div></div>
+          <div class="slot"><div class="idx">[3]</div><div class="card star">★<span>D</span></div><div class="tag tag-empty">.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section data-guide-block="step-1">
+      <div class="step-row">
+        <div class="step-info">
+          <h2>צעד 1: <code>i = 3</code></h2>
+          <p>מגרילים <code>randomIndex = _random.Next(4)</code> (בין 0 ל-3). נניח שיצא <code>1</code>. מחליפים בין <code>[3]</code> ל-<code>[1]</code> — ו-<code>[3]</code> ננעל!</p>
+        </div>
+        <div class="cards">
+          <div class="slot"><div class="idx">[0]</div><div class="card sun">☀<span>A</span></div><div class="tag tag-empty">.</div></div>
+          <div class="slot"><div class="idx">[1]</div><div class="card star swap">★<span>D</span></div><div class="tag tag-swap">הוחלף ⇄</div></div>
+          <div class="slot"><div class="idx">[2]</div><div class="card heart">♥<span>C</span></div><div class="tag tag-empty">.</div></div>
+          <div class="slot"><div class="idx">[3]</div><div class="card moon locked">☾<span>B</span></div><div class="tag tag-lock">נעול ✓</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section data-guide-block="step-2">
+      <div class="step-row">
+        <div class="step-info">
+          <h2>צעד 2: <code>i = 2</code></h2>
+          <p>מגרילים <code>randomIndex = _random.Next(3)</code> (רק בין 0 ל-2). נניח שיצא <code>0</code>. מחליפים בין <code>[2]</code> ל-<code>[0]</code> — ו-<code>[2]</code> ננעל!</p>
+        </div>
+        <div class="cards">
+          <div class="slot"><div class="idx">[0]</div><div class="card heart swap">♥<span>C</span></div><div class="tag tag-swap">הוחלף ⇄</div></div>
+          <div class="slot"><div class="idx">[1]</div><div class="card star">★<span>D</span></div><div class="tag tag-empty">.</div></div>
+          <div class="slot"><div class="idx">[2]</div><div class="card sun locked">☀<span>A</span></div><div class="tag tag-lock">נעול ✓</div></div>
+          <div class="slot"><div class="idx">[3]</div><div class="card moon locked">☾<span>B</span></div><div class="tag tag-lock">נעול ✓</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section data-guide-block="step-3">
+      <div class="step-row">
+        <div class="step-info">
+          <h2>צעד 3: <code>i = 1</code> (וסיום!)</h2>
+          <p>מגרילים <code>randomIndex = _random.Next(2)</code> (בין 0 ל-1). נניח שיצא <code>1</code> (נשאר במקומו). עוצרים — כל הקלפים מעורבבים!</p>
+        </div>
+        <div class="cards">
+          <div class="slot"><div class="idx">[0]</div><div class="card heart locked">♥<span>C</span></div><div class="tag tag-lock">סופי ✓</div></div>
+          <div class="slot"><div class="idx">[1]</div><div class="card star locked">★<span>D</span></div><div class="tag tag-lock">נעול ✓</div></div>
+          <div class="slot"><div class="idx">[2]</div><div class="card sun locked">☀<span>A</span></div><div class="tag tag-lock">נעול ✓</div></div>
+          <div class="slot"><div class="idx">[3]</div><div class="card moon locked">☾<span>B</span></div><div class="tag tag-lock">נעול ✓</div></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="legend">
+      <div class="legend-item"><span class="dot dot-swap"></span> קלף שהוחלף בצעד הנוכחי (<code>Swap</code> עם <code>temp</code>)</div>
+      <div class="legend-item"><span class="dot dot-lock"></span> מיקום שננעל ולא יזוז יותר</div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,37 +1,29 @@
 # Current Phase
 
 ```text
-Feature: משחק זיכרון פשוט (ללא MVVM)
-Phase number: 1
-Phase title: פרוסה 1 — מודל, מנוע משחק, לוח 4×4 ואנימציית היפוך
-Primary concept: הפרדת מודל ולוגיקת משחק + אנימציית היפוך אסינכרונית (async/await)
-Concepts needed now:
-- Models & Game state separation (MemoryCard / MemoryGameEngine): crucial, theory gate passed (applied coding needed, Routine eligibility: No)
-- async/await flip animation (RotateYTo): crucial, theory gate passed (applied coding needed, Routine eligibility: No)
-- Dynamic 4x4 Grid creation in Code-Behind: medium, scaffold + review
-Workflow stage: OWNERSHIP_NEGOTIATOR
-Baton owner: Student + Agent
+Feature: משחק זיכרון פשוט (ללא MVVM) — 4 שלבים + חבילת הדרכה מלאה
+Phase number: 4
+Phase title: השלמת 4 ענפי שלבים, בדיקות, ומסמכי הדרכה ב-Docs
+Primary concept: הפרדת מודל/מנוע מה-Code-Behind, אנימציית היפוך, לוגיקת זוגות והודעת סיום
+Concepts needed now: הושלמו בכל 4 השלבים
+Workflow stage: VERIFICATION_AUDITOR
+Baton owner: Agent (MAXIMIZE CODE GENERATED)
 Student decisions so far:
-- בניית משחק זיכרון פשוט ללא MVVM (Code-Behind + מחלקות לוגיקה פשוטות).
-- לוח 4×4 (8 זוגות = 16 קלפים) עם תמונות.
-- תמונת גב לכל קלף; לחיצה מסובבת את הקלף ומציגה את התמונה.
-- זוג תואם נשאר פתוח עד שכל הקלפים פתוחים.
-- כשאין התאמה: המתנה קצרה (ללא אפשרות ללחוץ על קלף שלישי) ואז היפוך חזרה לגב.
-- ללא מונה מהלכים.
-- כפתור "התחל מחדש" והודעת סיום.
-- הסוכן ייצור סט תמונות התחלתי (תמונת גב + 8 תמונות קלפים).
+- משחק זיכרון 4×4 (8 זוגות = 16 קלפים) ללא MVVM, עם תמונות SVG.
+- ענף Git נפרד לכל שלב (stage-1 .. stage-4) ו-main נקי הכולל את כל מסמכי ההדרכה וה-PDFים ב-Docs/.
+- משימה פתוחה לתלמיד (ללא פתרון) בסוף כל מדריך שלב.
 Open planning questions: אין
-Approved plan: אושר על ידי התלמיד (פרוסה 1: תמונות + MemoryCard + MemoryGameEngine + לוח 4×4 והיפוך; פרוסה 2: לוגיקת זוגות, המתנה, הודעת סיום והתחל מחדש).
-Concept gate: עבר (הבנה תיאורטית מוכחת ל-Models ול-async/await)
-Theory evidence: התלמיד הסביר במילים שלו ש-MemoryCard שומר את נתוני הקלף ומצבו (מוצג/לא מוצג), וחזה שללא await הסיבוב והחלפת התמונה יקרו בו-זמנית.
-Applied coding evidence: טרם הודגם (יידרש בפרוסה 1)
-Routine eligibility for agent-owned work: No (עבור Models ו-async/await — נדרש תרגול קוד של התלמיד)
-Ownership split: ממתין לבחירת התלמיד
-Practice offer: הוצע לתלמיד לממש את לוגיקת הליבה עם שלד ו-TODO, או לבחור חלק ספציפי ולעבוד צעד-אחר-צעד על השאר.
-Test plan and coverage: ממתין לאישור התלמיד — בדיקת יצירת 16 קלפים (8 זוגות, 2 עותקים לכל זוג) וערבוב ב-MemoryGameEngine.
-Agent-owned changes:
-Student-owned tasks:
-Verification:
-Completion criteria:
-Status: OWNERSHIP_SELECTION_PENDING
+Approved plan: הושלם במלואו (4 שלבים + בדיקות + Docs/ PDFs + Learning/).
+Concept gate: הושלם
+Theory evidence: מתועד ב-Learning/Student-Mastery.md
+Applied coding evidence: לתרגול עצמאי של התלמיד דרך המשימות הפתוחות בכל שלב
+Routine eligibility for agent-owned work: N/A (studentCapabilityMode=false)
+Ownership split: Agent generated all 4 stage branches + docs in MAXIMIZE CODE GENERATED mode.
+Practice offer: משימה פתוחה לביצוע בכל אחד מ-4 מדריכי השלבים.
+Test plan and coverage: 6 בדיקות יחידה ב-MemoryGameExample.Tests (עברו 6/6).
+Agent-owned changes: 4 stage branches + Docs/ PDFs + Learning/ guides, mockups, and snapshots.
+Student-owned tasks: ביצוע 4 המשימות הפתוחות שבסוף כל מדריך שלב.
+Verification: PASS (dotnet build, dotnet test, Validate-Maui-Version, Validate-Maui-ObsoleteApis, Validate-Maui-XamlResources, Audit-DI, MAUI-Learning-Book.validation.json).
+Completion criteria: הושלמו כל הדרישות.
+Status: COMPLETE
 ```
