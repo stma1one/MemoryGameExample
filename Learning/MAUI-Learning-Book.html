@@ -786,8 +786,21 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </tr>
 </tbody>
 </table>
+<h3>איך מריצים ובודקים את שלב 1 ב-Visual Studio (הוראות שלב-אחר-שלב)</h3>
+<ol>
+<li><strong>בדיקת בנייה נקייה:</strong> בתפריט העליון של Visual Studio לחצו <code>Build -&gt; Rebuild Solution</code> וודאו שבחלון <code>Error List</code> מופיע <code>0 Errors</code>.</li>
+<li><strong>פתיחת נקודת הבדיקה הזמנית:</strong> פתחו ב-Solution Explorer את הקובץ <strong><code>MemoryGameExample/MainPage.xaml.cs</code></strong> ואתרו את הבנאי <strong><code>public MainPage()</code></strong> (מיד מתחת לשורה <code>InitializeComponent();</code>).</li>
+<li><strong>הוספת קוד בדיקה זמני:</strong> הוסיפו בראש הקובץ <code>using System.Diagnostics;</code> ו-<code>using MemoryGameExample.Models;</code>. בתוך <code>MainPage()</code>, צרו זמנית שני אובייקטי <code>MemoryCard</code> ובצעו עליהם את פעולות הטבלה למטה, תוך הדפסת התוצאות עם <code>Debug.WriteLine(...)</code>.</li>
+<li><strong>הצבת Breakpoint ובדיקה:</strong>
+<ul>
+<li>לחצו על השורה האחרונה של הבדיקה הזמנית ולחצו <strong><code>F9</code></strong> (תופיע נקודה אדומה — Breakpoint).</li>
+<li>הריצו את הפרויקט בלחיצה על <strong><code>F5</code></strong> (על <code>Windows Machine</code>).</li>
+<li>כשהריצה עוצרת ב-Breakpoint, בדקו את ערכי המאפיינים בחלון <strong><code>Locals</code></strong> (או ברחיפת עכבר מעל המשתנים), ופתחו את <strong><code>View -&gt; Output</code></strong> ובחרו בתיבה העליונה <strong><code>Show output from: Debug</code></strong> כדי לקרוא את ההדפסות.</li>
+</ul>
+</li>
+<li><strong>ניקוי בסיום:</strong> לאחר שכל התסריטים עברו, <strong>מחקו</strong> את שורות הבדיקה הזמניות מתוך <code>MainPage()</code> כדי להשאיר את <code>MainPage.xaml.cs</code> נקי.</li>
+</ol>
 <h3>תסריטי בדיקה ידניים (לביצוע ב-Visual Studio)</h3>
-<p>בצעו את הבדיקות הבאות (באמצעות <strong>Rebuild Solution</strong> ובדיקה קצרה עם <code>Debug.WriteLine</code> או <strong>Breakpoint</strong> ב-<code>MainPage()</code>):</p>
 <table>
 <thead>
 <tr>
@@ -988,8 +1001,21 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li><strong>מימוש <code>AreAllCardsMatched()</code> (בחירה חופשית — LINQ או לולאה):</strong> אפשר לממש זאת בשורה אחת קריאה באמצעות <strong>LINQ</strong> (למשל <code>Cards.All(card =&gt; ...)</code> יחד עם בדיקה שהרשימה אינה ריקה — שימו לב ש-<code>All()</code> על רשימה ריקה מחזיר <code>true</code>!), <strong>או</strong> באמצעות לולאת <code>foreach</code> רגילה. בחרו בדרך שנוחה וברורה לכם יותר.</li>
 <li><strong>תיעוד קוד (<code>/// &lt;summary&gt;</code>) ו-<code>try-catch</code>:</strong> תעדו כל פעולה במנוע ב-<code>/// &lt;summary&gt;</code>. גם כאן <strong>אין צורך ב-<code>try-catch</code></strong> — זו לוגיקה טהורה בזיכרון; עדיף לכתוב תנאי הגנה ברורים (כמו בדיקת <code>Cards.Count == 0</code> ו-<code>firstCard.Id == secondCard.Id</code>) במקום לבלוע שגיאות.</li>
 </ul>
+<h3>איך מריצים ובודקים את שלב 2 ב-Visual Studio (הוראות שלב-אחר-שלב)</h3>
+<p>כדי לבדוק את המנוע עוד לפני שציירנו את הלוח על המסך:</p>
+<ol>
+<li><strong>פתיחת הקובץ:</strong> פתחו ב-Solution Explorer את <strong><code>MemoryGameExample/MainPage.xaml.cs</code></strong> ואתרו את הבנאי <strong><code>public MainPage()</code></strong>, מיד אחרי <code>InitializeComponent();</code>.</li>
+<li><strong>הוספת קוד בדיקה זמני:</strong> הוסיפו בראש הקובץ <code>using System.Diagnostics;</code> ו-<code>using MemoryGameExample.Game;</code>. בתוך <code>MainPage()</code>, צרו <code>MemoryGameEngine engine = new MemoryGameEngine();</code>, קראו ל-<code>engine.StartNewGame();</code>, והריצו את הבדיקות מהטבלה למטה עם <code>Debug.WriteLine(...)</code>.</li>
+<li><strong>בדיקת רשימת 16 הקלפים ב-Debugger:</strong>
+<ul>
+<li>הציבו <strong>Breakpoint (<code>F9</code>)</strong> מיד אחרי <code>engine.StartNewGame();</code> והריצו עם <strong><code>F5</code></strong>.</li>
+<li>פתחו את חלון <strong><code>Locals</code></strong> (<code>Debug -&gt; Windows -&gt; Locals</code>), הרחיבו את <code>engine</code> -&gt; <code>Cards</code> ובדקו בעין שיש 16 איברים (<code>[0]</code> עד <code>[15]</code>), שכל <code>PairId</code> מופיע פעמיים, ושהסדר מעורבב.</li>
+<li>המשיכו ריצה (<code>F5</code>) ובדקו את כל ההדפסות בחלון <strong><code>View -&gt; Output</code></strong> (כשלמעלה נבחר <strong><code>Show output from: Debug</code></strong>).</li>
+</ul>
+</li>
+<li><strong>ניקוי בסיום:</strong> לאחר שכל 8 התסריטים עברו בהצלחה, <strong>מחקו</strong> את שורות הבדיקה הזמניות מתוך <code>MainPage()</code> לפני המעבר לשלב 3.</li>
+</ol>
 <h3>תסריטי בדיקה ידניים (לביצוע ב-Visual Studio)</h3>
-<p>כדי לבדוק את המנוע עוד לפני שציירנו את הלוח, צרו זמנית מופע של <code>MemoryGameEngine</code> בתוך הבנאי של <code>MainPage</code> (או הדפיסו עם <code>Debug.WriteLine</code> ובדקו בחלון <strong>Output -&gt; Debug</strong> / באמצעות <strong>Breakpoint</strong>), ומחקו את קוד הבדיקה הזמני אחרי שכל התסריטים עברו:</p>
 <table>
 <thead>
 <tr>
@@ -1182,6 +1208,19 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li><strong>למה <code>await</code> קריטי ב-<code>FlipCardAsync</code>?</strong> בלי <code>await</code> לפני החלפת התמונה, הסיבוב והחלפת התמונה יקרו בו-זמנית והשחקן יראה את התמונה מתחלפת מוקדם מדי.</li>
 <li><strong>מתי כן חובה להשתמש ב-<code>try-catch</code>?</strong> שימו לב ש-<code>OnCardClicked</code> מוגדר כ-<strong><code>async void</code></strong> (כי כך דורש אירוע <code>Clicked</code>). ב-C#, חריגה שלא נתפסת בתוך <code>async void</code> עלולה <strong>להקריס את כל האפליקציה</strong> — לכן עוטפים את גוף <code>OnCardClicked</code> ב-<code>try-catch</code> (ובנוסף משתמשים ב-<code>_cardLookup.TryGetValue(...)</code> במקום גישה ישירה שעלולה לזרוק <code>KeyNotFoundException</code>). תעדו גם את הפעולות ב-<code>/// &lt;summary&gt;</code>.</li>
 </ul>
+<h3>איך מריצים ובודקים את שלב 3 ב-Visual Studio (הוראות שלב-אחר-שלב)</h3>
+<ol>
+<li><strong>בחירת יעד והרצה:</strong> בסרגל העליון של Visual Studio ודאו שנבחר <strong><code>Windows Machine</code></strong> (או אמולטור Android פעיל) ולחצו <strong><code>F5</code></strong> להרצה.</li>
+<li><strong>מה בודקים על המסך:</strong> עברו לפי הסדר על כל 6 התסריטים בטבלה למטה (מראה הלוח, היפוך, לחיצה חוזרת, &quot;התחל מחדש&quot; ושינוי גודל חלון).</li>
+<li><strong>איך מדבגים אם משהו לא עובד?</strong>
+<ul>
+<li><strong>הלוח ריק או תמונות לא מופיעות:</strong> פתחו את <strong><code>MainPage.xaml</code></strong> וודאו שללוח יש <code>x:Name=&quot;BoardGrid&quot;</code> ו-<code>RowDefinitions=&quot;*,*,*,*&quot;</code> / <code>ColumnDefinitions=&quot;*,*,*,*&quot;</code>. לאחר מכן פתחו את <strong><code>MainPage.xaml.cs</code></strong>, הציבו <strong>Breakpoint (<code>F9</code>)</strong> בתחילת <strong><code>BuildBoard()</code></strong> ועברו שורה-שורה עם <strong><code>F10</code></strong> כדי לוודא ש-<code>_engine.Cards.Count == 16</code> וש-<code>BoardGrid.Add(cardButton, column, row)</code> רץ 16 פעמים.</li>
+<li><strong>לחיצה על קלף לא הופכת אותו:</strong> הציבו Breakpoint בתחילת <strong><code>OnCardClicked</code></strong> וודאו ש-<code>_cardLookup.TryGetValue(...)</code> מוצא את הקלף.</li>
+<li><strong>התמונה מתחלפת לפני שהקלף מסתובב:</strong> פתחו את <strong><code>FlipCardAsync</code></strong> וודאו שיש <code>await</code> לפני <code>RotateYToAsync(90, 120)</code> ושהשורה <code>cardButton.Source = newImageSource;</code> נמצאת <strong>אחריו</strong>.</li>
+<li><strong>שגיאות זמן ריצה:</strong> פתחו <strong><code>View -&gt; Output</code></strong> ובחרו <strong><code>Show output from: Debug</code></strong> כדי לוודא שלא הודפסו הודעות שגיאה מתוך ה-<code>catch</code>.</li>
+</ul>
+</li>
+</ol>
 <h3>תסריטי בדיקה ידניים (בהרצת האפליקציה ב-Windows או באמולטור)</h3>
 <table>
 <thead>
@@ -1355,6 +1394,19 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li><strong>ב-.NET 10 MAUI:</strong> השתמשו ב-<code>DisplayAlertAsync</code> (ולא ב-<code>DisplayAlert</code> הישנה שכבר מסומנת כ-Obsolete).</li>
 <li><strong>למה חשוב <code>try-catch-finally</code> ב-<code>OnCardClicked</code>?</strong> מכיוון ש-<code>OnCardClicked</code> הוא <code>async void</code> שנועל את הלוח עם <code>_isWaitingForMismatch = true</code> לפני פעולות <code>await</code> (<code>Task.Delay</code>, <code>FlipCardAsync</code>, <code>DisplayAlertAsync</code>), חייבים לעטוף אותו ב-<strong><code>try-catch-finally</code></strong> ולוודא שבבלוק <strong><code>finally</code></strong> הנעילה תמיד משתחררת (<code>_isWaitingForMismatch = false</code>) — כך שהלוח לעולם לא יישאר קפוא לצמיתות גם במקרה של חריגה. תעדו כל פעולה ב-<code>/// &lt;summary&gt;</code>.</li>
 </ul>
+<h3>איך מריצים ובודקים את שלב 4 ב-Visual Studio (הוראות שלב-אחר-שלב)</h3>
+<ol>
+<li><strong>הרצה במצב Debug:</strong> פתחו את הפרויקט ב-Visual Studio, בחרו <strong><code>Windows Machine</code></strong> (או אמולטור) ולחצו <strong><code>F5</code></strong>.</li>
+<li><strong>מעקב אחרי מצב התור במקרה של באג:</strong>
+<ul>
+<li>פתחו את <strong><code>MemoryGameExample/MainPage.xaml.cs</code></strong> ואתרו את הפעולה <strong><code>OnCardClicked</code></strong>.</li>
+<li>אם זוג תואם לא נשאר פתוח או שהלוח נתקע — הציבו <strong>Breakpoint (<code>F9</code>)</strong> בשורה <code>if (_engine.IsMatch(...))</code> ו-Breakpoint נוסף בתוך בלוק <strong><code>finally</code></strong>.</li>
+<li>בחלון <strong><code>Locals</code></strong> בדקו את 3 שדות המצב: <code>_firstCard</code>, <code>_firstButton</code>, ו-<code>_isWaitingForMismatch</code>. בסיום כל תור (התאמה או אי-התאמה), <code>_firstCard</code> ו-<code>_firstButton</code> חייבים לחזור ל-<code>null</code> ו-<code>_isWaitingForMismatch</code> חייב לחזור ל-<code>false</code>.</li>
+<li>פתחו <strong><code>View -&gt; Output</code></strong> -&gt; <strong><code>Show output from: Debug</code></strong> וודאו שאין הודעות שגיאה מתוך ה-<code>catch</code>.</li>
+</ul>
+</li>
+<li><strong>בדיקה מלאה:</strong> עברו לפי הסדר על כל 7 התסריטים בטבלה למטה (כולל לחיצות מהירות בזמן המתנה ומשחק שלם עד הזוג ה-8).</li>
+</ol>
 <h3>תסריטי בדיקה ידניים (משחק מלא ומקרי קצה)</h3>
 <p>הריצו את האפליקציה ב-Visual Studio (<code>F5</code>) ובצעו את כל 7 התסריטים הבאים אחד אחרי השני:</p>
 <table>

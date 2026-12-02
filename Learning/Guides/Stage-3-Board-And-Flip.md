@@ -99,6 +99,16 @@ BoardGrid.Add(cardButton, column, row);
 - **למה `await` קריטי ב-`FlipCardAsync`?** בלי `await` לפני החלפת התמונה, הסיבוב והחלפת התמונה יקרו בו-זמנית והשחקן יראה את התמונה מתחלפת מוקדם מדי.
 - **מתי כן חובה להשתמש ב-`try-catch`?** שימו לב ש-`OnCardClicked` מוגדר כ-**`async void`** (כי כך דורש אירוע `Clicked`). ב-C#, חריגה שלא נתפסת בתוך `async void` עלולה **להקריס את כל האפליקציה** — לכן עוטפים את גוף `OnCardClicked` ב-`try-catch` (ובנוסף משתמשים ב-`_cardLookup.TryGetValue(...)` במקום גישה ישירה שעלולה לזרוק `KeyNotFoundException`). תעדו גם את הפעולות ב-`/// <summary>`.
 
+### איך מריצים ובודקים את שלב 3 ב-Visual Studio (הוראות שלב-אחר-שלב)
+
+1. **בחירת יעד והרצה:** בסרגל העליון של Visual Studio ודאו שנבחר **`Windows Machine`** (או אמולטור Android פעיל) ולחצו **`F5`** להרצה.
+2. **מה בודקים על המסך:** עברו לפי הסדר על כל 6 התסריטים בטבלה למטה (מראה הלוח, היפוך, לחיצה חוזרת, "התחל מחדש" ושינוי גודל חלון).
+3. **איך מדבגים אם משהו לא עובד?**
+   - **הלוח ריק או תמונות לא מופיעות:** פתחו את **`MainPage.xaml`** וודאו שללוח יש `x:Name="BoardGrid"` ו-`RowDefinitions="*,*,*,*"` / `ColumnDefinitions="*,*,*,*"`. לאחר מכן פתחו את **`MainPage.xaml.cs`**, הציבו **Breakpoint (`F9`)** בתחילת **`BuildBoard()`** ועברו שורה-שורה עם **`F10`** כדי לוודא ש-`_engine.Cards.Count == 16` וש-`BoardGrid.Add(cardButton, column, row)` רץ 16 פעמים.
+   - **לחיצה על קלף לא הופכת אותו:** הציבו Breakpoint בתחילת **`OnCardClicked`** וודאו ש-`_cardLookup.TryGetValue(...)` מוצא את הקלף.
+   - **התמונה מתחלפת לפני שהקלף מסתובב:** פתחו את **`FlipCardAsync`** וודאו שיש `await` לפני `RotateYToAsync(90, 120)` ושהשורה `cardButton.Source = newImageSource;` נמצאת **אחריו**.
+   - **שגיאות זמן ריצה:** פתחו **`View -> Output`** ובחרו **`Show output from: Debug`** כדי לוודא שלא הודפסו הודעות שגיאה מתוך ה-`catch`.
+
 ### תסריטי בדיקה ידניים (בהרצת האפליקציה ב-Windows או באמולטור)
 
 | # | תסריט בדיקה | פעולה לביצוע | תוצאה מצופה |

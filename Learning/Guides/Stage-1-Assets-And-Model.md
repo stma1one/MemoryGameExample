@@ -116,9 +116,18 @@ namespace MemoryGameExample.Models
 | קלף שנפתח בתור הנוכחי | `true` | `false` | `ImageFileName` |
 | קלף שכבר נמצא לו זוג | `true` | `true` | `ImageFileName` (ואסור להפוך חזרה לגב) |
 
-### תסריטי בדיקה ידניים (לביצוע ב-Visual Studio)
+### איך מריצים ובודקים את שלב 1 ב-Visual Studio (הוראות שלב-אחר-שלב)
 
-בצעו את הבדיקות הבאות (באמצעות **Rebuild Solution** ובדיקה קצרה עם `Debug.WriteLine` או **Breakpoint** ב-`MainPage()`):
+1. **בדיקת בנייה נקייה:** בתפריט העליון של Visual Studio לחצו `Build -> Rebuild Solution` וודאו שבחלון `Error List` מופיע `0 Errors`.
+2. **פתיחת נקודת הבדיקה הזמנית:** פתחו ב-Solution Explorer את הקובץ **`MemoryGameExample/MainPage.xaml.cs`** ואתרו את הבנאי **`public MainPage()`** (מיד מתחת לשורה `InitializeComponent();`).
+3. **הוספת קוד בדיקה זמני:** הוסיפו בראש הקובץ `using System.Diagnostics;` ו-`using MemoryGameExample.Models;`. בתוך `MainPage()`, צרו זמנית שני אובייקטי `MemoryCard` ובצעו עליהם את פעולות הטבלה למטה, תוך הדפסת התוצאות עם `Debug.WriteLine(...)`.
+4. **הצבת Breakpoint ובדיקה:**
+   - לחצו על השורה האחרונה של הבדיקה הזמנית ולחצו **`F9`** (תופיע נקודה אדומה — Breakpoint).
+   - הריצו את הפרויקט בלחיצה על **`F5`** (על `Windows Machine`).
+   - כשהריצה עוצרת ב-Breakpoint, בדקו את ערכי המאפיינים בחלון **`Locals`** (או ברחיפת עכבר מעל המשתנים), ופתחו את **`View -> Output`** ובחרו בתיבה העליונה **`Show output from: Debug`** כדי לקרוא את ההדפסות.
+5. **ניקוי בסיום:** לאחר שכל התסריטים עברו, **מחקו** את שורות הבדיקה הזמניות מתוך `MainPage()` כדי להשאיר את `MainPage.xaml.cs` נקי.
+
+### תסריטי בדיקה ידניים (לביצוע ב-Visual Studio)
 
 | # | תסריט בדיקה | פעולה לביצוע | תוצאה מצופה |
 | --- | --- | --- | --- |
