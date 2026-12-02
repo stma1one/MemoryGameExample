@@ -80,6 +80,16 @@ private void StartNewGame()
 - **סגירת שני קלפים במקביל:** במקום לחכות שקלף אחד ייסגר לגמרי ורק אז השני יתחיל להיסגר, בדקו איך `await Task.WhenAll(task1, task2)` מאפשר להריץ שתי קריאות ל-`FlipCardAsync` באותו זמן בדיוק.
 - **ב-.NET 10 MAUI:** השתמשו ב-`DisplayAlertAsync` (ולא ב-`DisplayAlert` הישנה שכבר מסומנת כ-Obsolete).
 - **למה חשוב `try-catch-finally` ב-`OnCardClicked`?** מכיוון ש-`OnCardClicked` הוא `async void` שנועל את הלוח עם `_isWaitingForMismatch = true` לפני פעולות `await` (`Task.Delay`, `FlipCardAsync`, `DisplayAlertAsync`), חייבים לעטוף אותו ב-**`try-catch-finally`** ולוודא שבבלוק **`finally`** הנעילה תמיד משתחררת (`_isWaitingForMismatch = false`) — כך שהלוח לעולם לא יישאר קפוא לצמיתות גם במקרה של חריגה. תעדו כל פעולה ב-`/// <summary>`.
+### איך מריצים ובודקים את שלב 4 ב-Visual Studio (הוראות שלב-אחר-שלב)
+
+1. **הרצה במצב Debug:** פתחו את הפרויקט ב-Visual Studio, בחרו **`Windows Machine`** (או אמולטור) ולחצו **`F5`**.
+2. **מעקב אחרי מצב התור במקרה של באג:**
+   - פתחו את **`MemoryGameExample/MainPage.xaml.cs`** ואתרו את הפעולה **`OnCardClicked`**.
+   - אם זוג תואם לא נשאר פתוח או שהלוח נתקע — הציבו **Breakpoint (`F9`)** בשורה `if (_engine.IsMatch(...))` ו-Breakpoint נוסף בתוך בלוק **`finally`**.
+   - בחלון **`Locals`** בדקו את 3 שדות המצב: `_firstCard`, `_firstButton`, ו-`_isWaitingForMismatch`. בסיום כל תור (התאמה או אי-התאמה), `_firstCard` ו-`_firstButton` חייבים לחזור ל-`null` ו-`_isWaitingForMismatch` חייב לחזור ל-`false`.
+   - פתחו **`View -> Output`** -> **`Show output from: Debug`** וודאו שאין הודעות שגיאה מתוך ה-`catch`.
+3. **בדיקה מלאה:** עברו לפי הסדר על כל 7 התסריטים בטבלה למטה (כולל לחיצות מהירות בזמן המתנה ומשחק שלם עד הזוג ה-8).
+
 ### תסריטי בדיקה ידניים (משחק מלא ומקרי קצה)
 
 הריצו את האפליקציה ב-Visual Studio (`F5`) ובצעו את כל 7 התסריטים הבאים אחד אחרי השני:

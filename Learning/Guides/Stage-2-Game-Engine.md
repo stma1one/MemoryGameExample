@@ -117,9 +117,19 @@ namespace MemoryGameExample.Game
 - **מימוש `AreAllCardsMatched()` (בחירה חופשית — LINQ או לולאה):** אפשר לממש זאת בשורה אחת קריאה באמצעות **LINQ** (למשל `Cards.All(card => ...)` יחד עם בדיקה שהרשימה אינה ריקה — שימו לב ש-`All()` על רשימה ריקה מחזיר `true`!), **או** באמצעות לולאת `foreach` רגילה. בחרו בדרך שנוחה וברורה לכם יותר.
 - **תיעוד קוד (`/// <summary>`) ו-`try-catch`:** תעדו כל פעולה במנוע ב-`/// <summary>`. גם כאן **אין צורך ב-`try-catch`** — זו לוגיקה טהורה בזיכרון; עדיף לכתוב תנאי הגנה ברורים (כמו בדיקת `Cards.Count == 0` ו-`firstCard.Id == secondCard.Id`) במקום לבלוע שגיאות.
 
-### תסריטי בדיקה ידניים (לביצוע ב-Visual Studio)
+### איך מריצים ובודקים את שלב 2 ב-Visual Studio (הוראות שלב-אחר-שלב)
 
-כדי לבדוק את המנוע עוד לפני שציירנו את הלוח, צרו זמנית מופע של `MemoryGameEngine` בתוך הבנאי של `MainPage` (או הדפיסו עם `Debug.WriteLine` ובדקו בחלון **Output -> Debug** / באמצעות **Breakpoint**), ומחקו את קוד הבדיקה הזמני אחרי שכל התסריטים עברו:
+כדי לבדוק את המנוע עוד לפני שציירנו את הלוח על המסך:
+
+1. **פתיחת הקובץ:** פתחו ב-Solution Explorer את **`MemoryGameExample/MainPage.xaml.cs`** ואתרו את הבנאי **`public MainPage()`**, מיד אחרי `InitializeComponent();`.
+2. **הוספת קוד בדיקה זמני:** הוסיפו בראש הקובץ `using System.Diagnostics;` ו-`using MemoryGameExample.Game;`. בתוך `MainPage()`, צרו `MemoryGameEngine engine = new MemoryGameEngine();`, קראו ל-`engine.StartNewGame();`, והריצו את הבדיקות מהטבלה למטה עם `Debug.WriteLine(...)`.
+3. **בדיקת רשימת 16 הקלפים ב-Debugger:**
+   - הציבו **Breakpoint (`F9`)** מיד אחרי `engine.StartNewGame();` והריצו עם **`F5`**.
+   - פתחו את חלון **`Locals`** (`Debug -> Windows -> Locals`), הרחיבו את `engine` -> `Cards` ובדקו בעין שיש 16 איברים (`[0]` עד `[15]`), שכל `PairId` מופיע פעמיים, ושהסדר מעורבב.
+   - המשיכו ריצה (`F5`) ובדקו את כל ההדפסות בחלון **`View -> Output`** (כשלמעלה נבחר **`Show output from: Debug`**).
+4. **ניקוי בסיום:** לאחר שכל 8 התסריטים עברו בהצלחה, **מחקו** את שורות הבדיקה הזמניות מתוך `MainPage()` לפני המעבר לשלב 3.
+
+### תסריטי בדיקה ידניים (לביצוע ב-Visual Studio)
 
 | # | תסריט בדיקה | פעולה לביצוע | תוצאה מצופה |
 | --- | --- | --- | --- |
