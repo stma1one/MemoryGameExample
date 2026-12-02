@@ -5,7 +5,8 @@ using MemoryGameExample.Models;
 namespace MemoryGameExample
 {
     /// <summary>
-    /// הדף הראשי של משחק הזיכרון (שלב 3): מציג את לוח 4×4 ומטפל באנימציית היפוך קלף בלחיצה.
+    /// הדף הראשי של משחק הזיכרון (שלב 4): מנהל את לוח 4×4, אנימציות ההיפוך,
+    /// בדיקת זוגות, המתנה באי-התאמה עם נעילת לחיצות והודעת סיום.
     /// </summary>
     public partial class MainPage : ContentPage
     {
@@ -14,10 +15,14 @@ namespace MemoryGameExample
         // מילון שמקשר כל כפתור על המסך לאובייקט הקלף המתאים לו במנוע המשחק
         private readonly Dictionary<ImageButton, MemoryCard> _cardLookup = new Dictionary<ImageButton, MemoryCard>();
 
+        // משתני מצב התור הנוכחי: הקלף הראשון שנפתח ודגל נעילה בזמן המתנה
         private ImageButton? _firstButton;
         private MemoryCard? _firstCard;
         private bool _isWaitingForMismatch;
 
+        /// <summary>
+        /// מאתחל את הדף ומתחיל משחק חדש עם לוח מעורבב.
+        /// </summary>
         public MainPage()
         {
             InitializeComponent();
@@ -25,7 +30,7 @@ namespace MemoryGameExample
         }
 
         /// <summary>
-        /// מערבב חפיסה חדשה במנוע ובונה מחדש את 16 הקלפים על הלוח.
+        /// מאפס את מצב התור, מערבב חפיסה חדשה במנוע ובונה מחדש את 16 הקלפים על הלוח.
         /// </summary>
         private void StartNewGame()
         {
@@ -69,8 +74,9 @@ namespace MemoryGameExample
         }
 
         /// <summary>
-        /// מופעל בעת לחיצה על קלף. מכיוון שזהו אירוע async void, עוטפים ב-try-catch
-        /// כדי ששגיאת אנימציה לא צפויה לא תקריס את האפליקציה.
+        /// מנהל תור שלם בעת לחיצה על קלף: פתיחת קלף ראשון/שני, בדיקת התאמה, השהיה והודעת ניצחון.
+        /// עטוף ב-try-catch-finally כי מדובר באירוע async void — כך שגיאה לא צפויה לא תקריס
+        /// את האפליקציה ודגל הנעילה _isWaitingForMismatch תמיד ישתחרר.
         /// </summary>
         private async void OnCardClicked(object? sender, EventArgs e)
         {
@@ -81,71 +87,79 @@ namespace MemoryGameExample
 
             if (sender is not ImageButton clickedButton)
             {
-                if (sender is not ImageButton clickedButton)
-                {
-                    return;
-                }
-
-                if (!_cardLookup.TryGetValue(clickedButton, out MemoryCard? clickedCard))
-                {
-                    return;
-                }
-
-                if (clickedCard.IsFlipped)
-                {
-                    return;
-                }
-
-                clickedCard.IsFlipped = true;
-                await FlipCardAsync(clickedButton, clickedCard.ImageFileName);
+                return;
             }
 
-            MemoryCard clickedCard = _cardLookup[clickedButton];
+            if (!_cardLookup.TryGetValue(clickedButton, out MemoryCard? clickedCard))
+            {
+                return;
+            }
 
             if (clickedCard.IsFlipped || clickedCard.IsMatched)
             {
-                Debug.WriteLine($"Error flipping card: {ex.Message}");
-            }
-
-            clickedCard.IsFlipped = true;
-            await FlipCardAsync(clickedButton, clickedCard.ImageFileName);
-
-            if (_firstCard == null || _firstButton == null)
-            {
-                _firstCard = clickedCard;
-                _firstButton = clickedButton;
                 return;
             }
 
-            _isWaitingForMismatch = true;
-
-            if (_engine.IsMatch(_firstCard, clickedCard))
+            bool isSecondCard = _firstCard != null && _firstButton != null;
+            if (isSecondCard)
             {
-                _engine.MarkAsMatched(_firstCard, clickedCard);
-                _firstCard = null;
-                _firstButton = null;
-                _isWaitingForMismatch = false;
+                // נועלים לחיצות נוספות עד לסיום בדיקת הזוג (והמתנה במקרה של אי-התאמה)
+                _isWaitingForMismatch = true;
+            }
 
-                if (_engine.AreAllCardsMatched())
+            try
+            {
+                clickedCard.IsFlipped = true;
+                await FlipCardAsync(clickedButton, clickedCard.ImageFileName);
+
+                if (!isSecondCard)
                 {
-                    await DisplayAlertAsync("כל הכבוד!", "מצאתם את כל 8 הזוגות!", "אישור");
+                    _firstCard = clickedCard;
+                    _firstButton = clickedButton;
+                    return;
                 }
 
-                return;
+                if (_engine.IsMatch(_firstCard!, clickedCard))
+                {
+                    _engine.MarkAsMatched(_firstCard!, clickedCard);
+                    _firstCard = null;
+                    _firstButton = null;
+
+                    if (_engine.AreAllCardsMatched())
+                    {
+                        await DisplayAlertAsync("כל הכבוד!", "מצאתם את כל 8 הזוגות!", "אישור");
+                    }
+
+                    return;
+                }
+
+                // אין התאמה: ממתינים 800ms כדי שהשחקן יזכור את הקלפים, ואז הופכים את שניהם חזרה לגב
+                await Task.Delay(800);
+
+                _firstCard!.IsFlipped = false;
+                clickedCard.IsFlipped = false;
+
+                await Task.WhenAll(
+                    FlipCardAsync(_firstButton!, MemoryGameEngine.CardBackImage),
+                    FlipCardAsync(clickedButton, MemoryGameEngine.CardBackImage));
+
+                _firstCard = null;
+                _firstButton = null;
             }
-
-            await Task.Delay(800);
-
-            _firstCard.IsFlipped = false;
-            clickedCard.IsFlipped = false;
-
-            await Task.WhenAll(
-                FlipCardAsync(_firstButton, MemoryGameEngine.CardBackImage),
-                FlipCardAsync(clickedButton, MemoryGameEngine.CardBackImage));
-
-            _firstCard = null;
-            _firstButton = null;
-            _isWaitingForMismatch = false;
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Error handling card click: {ex.Message}");
+                _firstCard = null;
+                _firstButton = null;
+            }
+            finally
+            {
+                // מבטיח שהלוח לעולם לא יישאר נעול לצמיתות גם במקרה של חריגה
+                if (isSecondCard)
+                {
+                    _isWaitingForMismatch = false;
+                }
+            }
         }
 
         /// <summary>
@@ -159,7 +173,7 @@ namespace MemoryGameExample
         }
 
         /// <summary>
-        /// מאפס את המשחק ובונה לוח חדש בעת לחיצה על כפתור "התחל מחדש".
+        /// מאפס את המשחק ובונה לוח חדש בעת לחיצה על "התחל מחדש" (לא באמצע המתנה לאי-התאמה).
         /// </summary>
         private void OnRestartClicked(object? sender, EventArgs e)
         {
