@@ -1,24 +1,13 @@
 ﻿namespace MemoryGameExample
 {
-	public partial class MainPage : ContentPage
-	{
-		int count = 0;
-
-		public MainPage()
-		{
-			InitializeComponent();
-		}
-
-		private void OnCounterClicked(object? sender, EventArgs e)
-		{
-			count++;
-
-			if (count == 1)
-				CounterBtn.Text = $"Clicked {count} time";
-			else
-				CounterBtn.Text = $"Clicked {count} times";
-
-			SemanticScreenReader.Announce(CounterBtn.Text);
-		}
-	}
+    /// <summary>
+    /// עמוד הפתיחה ההתחלתי של הפרויקט (לפני בניית לוח המשחק בשלב 3).
+    /// </summary>
+    public partial class MainPage : ContentPage
+    {
+        public MainPage()
+        {
+            InitializeComponent();
+        }
+    }
 }
