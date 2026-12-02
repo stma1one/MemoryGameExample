@@ -744,8 +744,9 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 </li>
 <li><strong>פעולות לניהול מצב הקלף (חשיבה עצמאית):</strong>
 <ul>
-<li>הוסיפו למחלקה פעולה שמחזירה את שם התמונה שצריכה להיות מוצגת <strong>כרגע</strong> (גב או תמונת הקלף — בהתאם למצב הקלף).</li>
-<li>הוסיפו פעולה שמאפסת את הקלף למצב התחלתי, ופעולה שמונעת &quot;סגירה&quot; של קלף שכבר סומן כמותאם (<code>IsMatched == true</code>).</li>
+<li><strong><code>GetCurrentImage(string cardBackImage)</code></strong> — מחזירה <code>string</code> עם שם התמונה שצריכה להיות מוצגת <strong>כרגע</strong> (<code>ImageFileName</code> אם הקלף פתוח או מותאם, אחרת <code>cardBackImage</code>).</li>
+<li><strong><code>Reset()</code></strong> — מאפסת את הקלף למצב התחלתי (<code>IsFlipped = false</code>, <code>IsMatched = false</code>).</li>
+<li><strong><code>Close()</code></strong> — סוגרת קלף פתוח (<code>IsFlipped = false</code>), אך <strong>אינה משנה כלום</strong> אם הקלף כבר סומן כמותאם (<code>IsMatched == true</code>).</li>
 </ul>
 </li>
 </ol>
@@ -806,25 +807,25 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <tr>
 <td>2</td>
 <td>יצירת קלף חדש</td>
-<td>צרו אובייקט <code>MemoryCard</code> עם <code>Id=1, PairId=1, ImageFileName=&quot;card_1.png&quot;</code> ובדקו את ערכיו ב-Debugger</td>
-<td><code>IsFlipped == false</code>, <code>IsMatched == false</code>, והתמונה המוצגת היא <code>card_back.png</code></td>
+<td>צרו אובייקט <code>MemoryCard</code> עם <code>Id=1, PairId=1, ImageFileName=&quot;card_1.png&quot;</code> וקראו ל-<code>GetCurrentImage(&quot;card_back.png&quot;)</code></td>
+<td><code>IsFlipped == false</code>, <code>IsMatched == false</code>, ו-<code>GetCurrentImage</code> מחזירה <code>&quot;card_back.png&quot;</code></td>
 </tr>
 <tr>
 <td>3</td>
 <td>פתיחת קלף</td>
-<td>שנו את מצב הקלף לפתוח ובדקו איזו תמונה מוצגת</td>
-<td><code>IsFlipped == true</code> והתמונה המוצגת היא <code>&quot;card_1.png&quot;</code></td>
+<td>שנו <code>IsFlipped = true</code> וקראו ל-<code>GetCurrentImage(&quot;card_back.png&quot;)</code></td>
+<td><code>GetCurrentImage</code> מחזירה <code>&quot;card_1.png&quot;</code></td>
 </tr>
 <tr>
 <td>4</td>
 <td>הגנה על קלף מותאם</td>
-<td>סמנו את הקלף כמותאם (<code>IsMatched = true</code>) ונסו להפעיל עליו את פעולת הסגירה</td>
-<td>הקלף נשאר פתוח (<code>IsFlipped == true</code>) ואינו חוזר לתמונת הגב</td>
+<td>סמנו <code>IsMatched = true</code> וקראו ל-<code>Close()</code></td>
+<td>הקלף נשאר פתוח (<code>IsFlipped == true</code>) ו-<code>GetCurrentImage</code> עדיין מחזירה <code>&quot;card_1.png&quot;</code></td>
 </tr>
 <tr>
 <td>5</td>
 <td>איפוס קלף</td>
-<td>הפעילו את פעולת האיפוס על קלף פתוח/מותאם</td>
+<td>קראו ל-<code>Reset()</code> על קלף פתוח/מותאם</td>
 <td><code>IsFlipped == false</code> ו-<code>IsMatched == false</code></td>
 </tr>
 <tr>
@@ -1150,10 +1151,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li>הוסיפו ב-<code>Grid.Row=&quot;1&quot;</code> את <code>BoardGrid</code> (<code>x:Name=&quot;BoardGrid&quot;</code>) עם 4 שורות ו-4 עמודות שוות (<code>*,*,*,*</code>), מרווחים בין הקלפים, ורוחב/גובה מרביים כדי שהלוח יישאר ריבועי ונעים לעין גם במסך רחב.</li>
 <li>הוסיפו ב-<code>Grid.Row=&quot;2&quot;</code> כפתור &quot;התחל מחדש&quot; שמחובר לאירוע <code>Clicked=&quot;OnRestartClicked&quot;</code>.</li>
 </ol>
-<h3>חלק ב' — בניית הלוח בקוד (<code>BuildBoard</code> ב-<code>MainPage.xaml.cs</code>)</h3>
+<h3>חלק ב' — בניית הלוח בקוד (<code>StartNewGame</code> ו-<code>BuildBoard</code> ב-<code>MainPage.xaml.cs</code>)</h3>
 <ol>
 <li>החזיקו בדף מופע של <code>MemoryGameEngine</code> ומילון (<code>Dictionary&lt;ImageButton, MemoryCard&gt;</code>) שמקשר בין כל כפתור על המסך לאובייקט הקלף שלו.</li>
-<li>ממשו את <code>BuildBoard()</code> כך ש:
+<li>ממשו את <strong><code>StartNewGame()</code></strong> שמאתחלת משחק חדש במנוע (<code>_engine.StartNewGame()</code>) וקוראת ל-<code>BuildBoard()</code>.</li>
+<li>ממשו את <strong><code>BuildBoard()</code></strong> כך ש:
 <ul>
 <li>מנקה את הילדים הקודמים של <code>BoardGrid</code> ואת המילון (כדי ש&quot;התחל מחדש&quot; לא ידביק כפתורים חדשים על ישנים!).</li>
 <li>עוברת בלולאה על כל 16 הקלפים של <code>_engine.Cards</code>, יוצרת לכל קלף <code>ImageButton</code> עם תמונת הגב, מחברת אותו ל-<code>OnCardClicked</code>, שומרת אותו במילון, ומוסיפה אותו למשבצת המתאימה ב-<code>4×4</code>.</li>
