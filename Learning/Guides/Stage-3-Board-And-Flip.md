@@ -77,9 +77,10 @@ BoardGrid.Add(cardButton, column, row);
 3. הוסיפו ב-`Grid.Row="1"` את `BoardGrid` (`x:Name="BoardGrid"`) עם 4 שורות ו-4 עמודות שוות (`*,*,*,*`), מרווחים בין הקלפים, ורוחב/גובה מרביים כדי שהלוח יישאר ריבועי ונעים לעין גם במסך רחב.
 4. הוסיפו ב-`Grid.Row="2"` כפתור "התחל מחדש" שמחובר לאירוע `Clicked="OnRestartClicked"`.
 
-### חלק ב' — בניית הלוח בקוד (`BuildBoard` ב-`MainPage.xaml.cs`)
+### חלק ב' — בניית הלוח בקוד (`StartNewGame` ו-`BuildBoard` ב-`MainPage.xaml.cs`)
 1. החזיקו בדף מופע של `MemoryGameEngine` ומילון (`Dictionary<ImageButton, MemoryCard>`) שמקשר בין כל כפתור על המסך לאובייקט הקלף שלו.
-2. ממשו את `BuildBoard()` כך ש:
+2. ממשו את **`StartNewGame()`** שמאתחלת משחק חדש במנוע (`_engine.StartNewGame()`) וקוראת ל-`BuildBoard()`.
+3. ממשו את **`BuildBoard()`** כך ש:
    - מנקה את הילדים הקודמים של `BoardGrid` ואת המילון (כדי ש"התחל מחדש" לא ידביק כפתורים חדשים על ישנים!).
    - עוברת בלולאה על כל 16 הקלפים של `_engine.Cards`, יוצרת לכל קלף `ImageButton` עם תמונת הגב, מחברת אותו ל-`OnCardClicked`, שומרת אותו במילון, ומוסיפה אותו למשבצת המתאימה ב-`4×4`.
 
