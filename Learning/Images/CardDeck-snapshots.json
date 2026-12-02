@@ -1,0 +1,15 @@
+{
+  "screen": "CardDeck",
+  "mockup": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Mockups\\CardDeck.html",
+  "overview": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Images\\CardDeck-overview.png",
+  "blocks": [
+    {
+      "name": "assets",
+      "path": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Images\\CardDeck-block1-assets.png"
+    },
+    {
+      "name": "model",
+      "path": "C:\\Users\\Owner\\source\\repos\\MemoryGameExample\\Learning\\Images\\CardDeck-block2-model.png"
+    }
+  ]
+}

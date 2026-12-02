@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stage 1 — תמונות הקלפים ומודל MemoryCard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px; background: #0f172a; font-family: "Segoe UI", Arial, sans-serif; color: #0f172a; }
+    [data-guide-overview] { width: 760px; margin: auto; padding: 20px; border-radius: 24px; background: #f8fafc; box-shadow: 0 18px 48px rgba(2, 6, 23, 0.45); }
+    h1 { text-align: center; margin: 0 0 14px; font-size: 22px; color: #1e1b4b; }
+    [data-guide-block] { position: relative; margin: 14px 0; padding: 20px 16px 16px; border: 2px dashed #6366f1; border-radius: 18px; background: #ffffff; }
+    [data-guide-block]::before { content: attr(data-guide-block); position: absolute; top: 6px; inset-inline-end: 12px; color: #4338ca; font-size: 11px; font-weight: 700; direction: ltr; }
+    h2 { margin: 0 0 12px; font-size: 16px; color: #1e1b4b; }
+    .deck { display: grid; grid-template-columns: repeat(9, 1fr); gap: 8px; }
+    .tile { border-radius: 10px; padding: 8px 4px; text-align: center; font-weight: bold; font-size: 22px; border: 2px solid; }
+    .tile span { display: block; font-size: 9px; margin-top: 4px; direction: ltr; color: #334155; }
+    .c0 { background: #4338ca; border-color: #312e81; color: #fff; }
+    .c0 span { color: #e0e7ff; }
+    .c1 { background: #fef3c7; border-color: #f59e0b; color: #d97706; }
+    .c2 { background: #e0e7ff; border-color: #4f46e5; color: #4f46e5; }
+    .c3 { background: #ffe4e6; border-color: #e11d48; color: #e11d48; }
+    .c4 { background: #fef9c3; border-color: #ca8a04; color: #ca8a04; }
+    .c5 { background: #dcfce7; border-color: #16a34a; color: #16a34a; }
+    .c6 { background: #cffafe; border-color: #0891b2; color: #0891b2; }
+    .c7 { background: #f3e8ff; border-color: #9333ea; color: #9333ea; }
+    .c8 { background: #ffedd5; border-color: #ea580c; color: #ea580c; }
+    .props { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .prop { padding: 10px; border-radius: 12px; background: #eef2ff; border: 1.5px solid #c7d2fe; text-align: center; }
+    .prop code { display: block; font-weight: bold; color: #312e81; font-size: 13px; direction: ltr; margin-bottom: 4px; }
+    .prop small { font-size: 11px; color: #475569; }
+  </style>
+</head>
+<body>
+  <main data-guide-overview>
+    <h1>שלב 1: סט התמונות ומבנה מחלקת MemoryCard</h1>
+
+    <section data-guide-block="assets">
+      <h2>9 תמונות SVG בתיקיית Resources/Images</h2>
+      <div class="deck">
+        <div class="tile c0">?<span>card_back</span></div>
+        <div class="tile c1">☀<span>card_1</span></div>
+        <div class="tile c2">☾<span>card_2</span></div>
+        <div class="tile c3">♥<span>card_3</span></div>
+        <div class="tile c4">★<span>card_4</span></div>
+        <div class="tile c5">♣<span>card_5</span></div>
+        <div class="tile c6">◆<span>card_6</span></div>
+        <div class="tile c7">⚡<span>card_7</span></div>
+        <div class="tile c8">●<span>card_8</span></div>
+      </div>
+    </section>
+
+    <section data-guide-block="model">
+      <h2>המאפיינים של MemoryCard (Models/MemoryCard.cs)</h2>
+      <div class="props">
+        <div class="prop"><code>Id</code><small>מזהה ייחודי (1–16)</small></div>
+        <div class="prop"><code>PairId</code><small>מזהה הזוג (1–8)</small></div>
+        <div class="prop"><code>ImageFileName</code><small>שם התמונה (card_1.png)</small></div>
+        <div class="prop"><code>IsFlipped</code><small>האם הקלף פתוח כרגע</small></div>
+        <div class="prop"><code>IsMatched</code><small>האם נמצא כבר זוג</small></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
