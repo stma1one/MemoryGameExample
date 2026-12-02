@@ -1,25 +1,40 @@
-﻿using MemoryGameExample.Game;
+﻿using System.Diagnostics;
+using MemoryGameExample.Game;
 using MemoryGameExample.Models;
 
 namespace MemoryGameExample
 {
+    /// <summary>
+    /// הדף הראשי של משחק הזיכרון (שלב 3): מציג את לוח 4×4 ומטפל באנימציית היפוך קלף בלחיצה.
+    /// </summary>
     public partial class MainPage : ContentPage
     {
         private readonly MemoryGameEngine _engine = new MemoryGameEngine();
+
+        // מילון שמקשר כל כפתור על המסך לאובייקט הקלף המתאים לו במנוע המשחק
         private readonly Dictionary<ImageButton, MemoryCard> _cardLookup = new Dictionary<ImageButton, MemoryCard>();
 
+        /// <summary>
+        /// מאתחל את הדף ומתחיל משחק חדש עם לוח מעורבב.
+        /// </summary>
         public MainPage()
         {
             InitializeComponent();
             StartNewGame();
         }
 
+        /// <summary>
+        /// מערבב חפיסה חדשה במנוע ובונה מחדש את 16 הקלפים על הלוח.
+        /// </summary>
         private void StartNewGame()
         {
             _engine.StartNewGame();
             BuildBoard();
         }
 
+        /// <summary>
+        /// יוצר דינמית 16 כפתורי ImageButton בלוח 4×4 ומציג על כולם את תמונת הגב.
+        /// </summary>
         private void BuildBoard()
         {
             BoardGrid.Children.Clear();
@@ -41,30 +56,48 @@ namespace MemoryGameExample
                 cardButton.Clicked += OnCardClicked;
                 _cardLookup[cardButton] = card;
 
+                // המרת אינדקס חד-ממדי (0..15) למיקום שורה ועמודה בלוח 4×4
                 int row = index / 4;
                 int column = index % 4;
                 BoardGrid.Add(cardButton, column, row);
             }
         }
 
+        /// <summary>
+        /// מופעל בעת לחיצה על קלף. מכיוון שזהו אירוע async void, עוטפים ב-try-catch
+        /// כדי ששגיאת אנימציה לא צפויה לא תקריס את האפליקציה.
+        /// </summary>
         private async void OnCardClicked(object? sender, EventArgs e)
         {
-            if (sender is not ImageButton clickedButton)
+            try
             {
-                return;
+                if (sender is not ImageButton clickedButton)
+                {
+                    return;
+                }
+
+                if (!_cardLookup.TryGetValue(clickedButton, out MemoryCard? clickedCard))
+                {
+                    return;
+                }
+
+                if (clickedCard.IsFlipped)
+                {
+                    return;
+                }
+
+                clickedCard.IsFlipped = true;
+                await FlipCardAsync(clickedButton, clickedCard.ImageFileName);
             }
-
-            MemoryCard clickedCard = _cardLookup[clickedButton];
-
-            if (clickedCard.IsFlipped)
+            catch (Exception ex)
             {
-                return;
+                Debug.WriteLine($"Error flipping card: {ex.Message}");
             }
-
-            clickedCard.IsFlipped = true;
-            await FlipCardAsync(clickedButton, clickedCard.ImageFileName);
         }
 
+        /// <summary>
+        /// מבצע אנימציית היפוך קלף: מסובב ל-90 מעלות, מחליף תמונה כשהקלף על הצד, ומסובב חזרה ל-0.
+        /// </summary>
         private async Task FlipCardAsync(ImageButton cardButton, string newImageSource)
         {
             await cardButton.RotateYToAsync(90, 120);
@@ -72,6 +105,9 @@ namespace MemoryGameExample
             await cardButton.RotateYToAsync(0, 120);
         }
 
+        /// <summary>
+        /// מאפס את המשחק ובונה לוח חדש בעת לחיצה על כפתור "התחל מחדש".
+        /// </summary>
         private void OnRestartClicked(object? sender, EventArgs e)
         {
             StartNewGame();

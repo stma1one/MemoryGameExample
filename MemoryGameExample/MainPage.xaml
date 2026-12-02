@@ -6,10 +6,12 @@
              FlowDirection="RightToLeft"
              BackgroundColor="#F8FAFC">
 
+    <!-- פריסת המסך הראשית: כותרת למעלה, לוח 4×4 במרכז, כפתור התחל מחדש למטה -->
     <Grid RowDefinitions="Auto,*,Auto"
           Padding="20"
           RowSpacing="16">
 
+        <!-- אזור כותרת והנחיה קצרה -->
         <VerticalStackLayout Grid.Row="0"
                              Spacing="4"
                              HorizontalOptions="Center">
@@ -24,6 +26,7 @@
                    HorizontalTextAlignment="Center" />
         </VerticalStackLayout>
 
+        <!-- לוח 4×4 שבו נבנים 16 כפתורי הקלפים בקוד (BuildBoard) -->
         <Grid x:Name="BoardGrid"
               Grid.Row="1"
               RowDefinitions="*,*,*,*"
@@ -35,6 +38,7 @@
               HorizontalOptions="Center"
               VerticalOptions="Center" />
 
+        <!-- כפתור לאיפוס המשחק וערבוב מחדש -->
         <Button x:Name="RestartButton"
                 Grid.Row="2"
                 Text="התחל מחדש"
