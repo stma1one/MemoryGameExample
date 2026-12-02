@@ -4,8 +4,14 @@ using Xunit;
 
 namespace MemoryGameExample.Tests
 {
+    /// <summary>
+    /// בדיקות יחידה למנוע המשחק MemoryGameEngine (ללא תלות במסך MAUI).
+    /// </summary>
     public class MemoryGameEngineTests
     {
+        /// <summary>
+        /// מוודא שמשחק חדש יוצר בדיוק 16 קלפים המסודרים ב-8 זוגות (2 קלפים לכל PairId).
+        /// </summary>
         [Fact]
         public void StartNewGame_CreatesSixteenCardsInEightPairs()
         {
@@ -30,6 +36,9 @@ namespace MemoryGameExample.Tests
             }
         }
 
+        /// <summary>
+        /// מוודא שבתחילת המשחק כל הקלפים סגורים וטרם הותאמו.
+        /// </summary>
         [Fact]
         public void StartNewGame_AllCardsStartFaceDownAndUnmatched()
         {
@@ -44,6 +53,9 @@ namespace MemoryGameExample.Tests
             }
         }
 
+        /// <summary>
+        /// מוודא ששני קלפים שונים עם אותו PairId מזוהים כזוג תואם.
+        /// </summary>
         [Fact]
         public void IsMatch_WhenSamePairDifferentCards_ReturnsTrue()
         {
@@ -56,6 +68,9 @@ namespace MemoryGameExample.Tests
             Assert.True(result);
         }
 
+        /// <summary>
+        /// מוודא ששני קלפים עם PairId שונה אינם מזוהים כזוג תואם.
+        /// </summary>
         [Fact]
         public void IsMatch_WhenDifferentPairs_ReturnsFalse()
         {
@@ -68,6 +83,9 @@ namespace MemoryGameExample.Tests
             Assert.False(result);
         }
 
+        /// <summary>
+        /// מוודא שלחיצה כפולה על אותו קלף עצמו לא תיחשב כהתאמה.
+        /// </summary>
         [Fact]
         public void IsMatch_WhenSameCardClickedTwice_ReturnsFalse()
         {
@@ -79,6 +97,9 @@ namespace MemoryGameExample.Tests
             Assert.False(result);
         }
 
+        /// <summary>
+        /// מוודא ש-AreAllCardsMatched מחזיר true רק כאשר כל 16 הקלפים סומנו כמותאמים.
+        /// </summary>
         [Fact]
         public void AreAllCardsMatched_WhenAllMarkedMatched_ReturnsTrue()
         {
@@ -96,4 +117,3 @@ namespace MemoryGameExample.Tests
         }
     }
 }
-
