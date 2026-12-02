@@ -670,10 +670,19 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <p>תיקיית <code>Models</code> שומרת מחלקות של <strong>נתונים בלבד</strong>, בלי כפתורים או מסכים. כך נראית התחלה של המחלקה עם מאפיין אחד ובנאי בסיסי — את שאר המחלקה תבנו בעצמכם במשימה למטה:</p>
 <pre><code class="language-csharp"><div class="code-block" dir="ltr"><div class="code-header"><span class="code-lang">CSHARP</span></div><pre class="highlight"><code><span class="k">namespace</span><span class="w"> </span><span class="nn">MemoryGameExample.Models</span>
 <span class="p">{</span>
+<span class="w">    </span><span class="c1">/// &lt;summary&gt;</span>
+<span class="w">    </span><span class="c1">/// מייצגת קלף אחד במשחק הזיכרון ושומרת את הנתונים והמצב הנוכחי שלו.</span>
+<span class="w">    </span><span class="c1">/// &lt;/summary&gt;</span>
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">MemoryCard</span>
 <span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">/// &lt;summary&gt;</span>
+<span class="w">        </span><span class="c1">/// מזהה ייחודי לקלף הבודד (1 עד 16).</span>
+<span class="w">        </span><span class="c1">/// &lt;/summary&gt;</span>
 <span class="w">        </span><span class="k">public</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">Id</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">set</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
 
+<span class="w">        </span><span class="c1">/// &lt;summary&gt;</span>
+<span class="w">        </span><span class="c1">/// יוצר קלף חדש עם מזהה ייחודי.</span>
+<span class="w">        </span><span class="c1">/// &lt;/summary&gt;</span>
 <span class="w">        </span><span class="k">public</span><span class="w"> </span><span class="nf">MemoryCard</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">id</span><span class="p">)</span>
 <span class="w">        </span><span class="p">{</span>
 <span class="w">            </span><span class="n">Id</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">id</span><span class="p">;</span>
@@ -714,6 +723,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <h3>הנחיות עזר (בלי לגלות את הקוד)</h3>
 <ul>
 <li><strong>למה צריך גם <code>Id</code> וגם <code>PairId</code>?</strong> חשבו מה יקרה בשלב 2 אם שחקן ילחץ פעמיים על <strong>אותו קלף בדיוק</strong> — איך המנוע יבדיל בינו לבין הקלף התאום שלו?</li>
+<li><strong>תיעוד קוד (<code>/// &lt;summary&gt;</code>) ו-<code>try-catch</code>:</strong> הוסיפו הערות XML קצרות מעל המחלקה, המאפיינים והבנאי. במחלקת מודל פשוטה כזו <strong>אין צורך ב-<code>try-catch</code></strong> כי אין בה פעולות חיצוניות או אסינכרוניות שעלולות לזרוק חריגה בלתי צפויה.</li>
 <li><strong>טבלת מצבים לבדיקה עצמית:</strong></li>
 </ul>
 <table>
@@ -815,15 +825,31 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 
 <span class="k">namespace</span><span class="w"> </span><span class="nn">MemoryGameExample.Game</span>
 <span class="p">{</span>
+<span class="w">    </span><span class="c1">/// &lt;summary&gt;</span>
+<span class="w">    </span><span class="c1">/// מנוע המשחק: אחראי על יצירת חפיסת הקלפים, ערבוב אקראי, בדיקת התאמה ובדיקת ניצחון.</span>
+<span class="w">    </span><span class="c1">/// &lt;/summary&gt;</span>
 <span class="w">    </span><span class="k">public</span><span class="w"> </span><span class="k">class</span><span class="w"> </span><span class="nc">MemoryGameEngine</span>
 <span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="c1">/// &lt;summary&gt;</span>
+<span class="w">        </span><span class="c1">/// מספר הזוגות בלוח 4×4 (8 זוגות = 16 קלפים).</span>
+<span class="w">        </span><span class="c1">/// &lt;/summary&gt;</span>
 <span class="w">        </span><span class="k">public</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">PairCount</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">8</span><span class="p">;</span>
+
+<span class="w">        </span><span class="c1">/// &lt;summary&gt;</span>
+<span class="w">        </span><span class="c1">/// שם תמונת הגב של הקלפים.</span>
+<span class="w">        </span><span class="c1">/// &lt;/summary&gt;</span>
 <span class="w">        </span><span class="k">public</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="kt">string</span><span class="w"> </span><span class="n">CardBackImage</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">&quot;card_back.png&quot;</span><span class="p">;</span>
 
 <span class="w">        </span><span class="k">private</span><span class="w"> </span><span class="k">readonly</span><span class="w"> </span><span class="n">Random</span><span class="w"> </span><span class="n">_random</span><span class="p">;</span>
 
+<span class="w">        </span><span class="c1">/// &lt;summary&gt;</span>
+<span class="w">        </span><span class="c1">/// רשימת הקלפים הנוכחית על הלוח לפי הסדר המעורבב.</span>
+<span class="w">        </span><span class="c1">/// &lt;/summary&gt;</span>
 <span class="w">        </span><span class="k">public</span><span class="w"> </span><span class="n">List</span><span class="o">&lt;</span><span class="n">MemoryCard</span><span class="o">&gt;</span><span class="w"> </span><span class="n">Cards</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="k">get</span><span class="p">;</span><span class="w"> </span><span class="k">private</span><span class="w"> </span><span class="k">set</span><span class="p">;</span><span class="w"> </span><span class="p">}</span>
 
+<span class="w">        </span><span class="c1">/// &lt;summary&gt;</span>
+<span class="w">        </span><span class="c1">/// יוצר מנוע משחק חדש. ניתן להעביר Random קבוע בבדיקות כדי לקבל תוצאות צפויות.</span>
+<span class="w">        </span><span class="c1">/// &lt;/summary&gt;</span>
 <span class="w">        </span><span class="k">public</span><span class="w"> </span><span class="nf">MemoryGameEngine</span><span class="p">(</span><span class="n">Random</span><span class="o">?</span><span class="w"> </span><span class="n">random</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">null</span><span class="p">)</span>
 <span class="w">        </span><span class="p">{</span>
 <span class="w">            </span><span class="n">_random</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">random</span><span class="w"> </span><span class="o">??</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">Random</span><span class="p">();</span>
@@ -889,6 +915,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <li><strong>איך מערבבים רשימה בלי באגים?</strong> חשבו על מעבר בלולאה מסוף הרשימה (<code>Cards.Count - 1</code>) אחורה עד <code>1</code>: בכל צעד בוחרים אינדקס אקראי בין <code>0</code> ל-<code>i</code> (שימו לב שהפרמטר של <code>_random.Next(max)</code> אינו כולל את <code>max</code> עצמו!) ומחליפים בין שני האיברים בעזרת משתנה עזר <code>temp</code>.</li>
 <li><strong>בדיקת <code>AreAllCardsMatched</code>:</strong> אל תסתבכו עם LINQ — לולאת <code>foreach</code> פשוטה שעוצרת ומחזירה <code>false</code> ברגע שהיא מוצאת קלף אחד לא מותאם היא ברורה, מהירה ומדויקת.</li>
 <li><strong>מבנה בדיקה ב-xUnit (Arrange -&gt; Act -&gt; Assert):</strong> מכינים את המנוע (<code>Arrange</code>), מפעילים את הפעולה (<code>Act</code>), ובודקים עם <code>Assert.Equal</code> / <code>Assert.True</code> / <code>Assert.False</code> (<code>Assert</code>).</li>
+<li><strong>תיעוד קוד (<code>/// &lt;summary&gt;</code>) ו-<code>try-catch</code>:</strong> תעדו כל פעולה במנוע וכל בדיקה ב-<code>/// &lt;summary&gt;</code>. גם כאן <strong>אין צורך ב-<code>try-catch</code></strong> — זו לוגיקה טהורה בזיכרון; עדיף לכתוב תנאי הגנה ברורים (כמו בדיקת <code>Cards.Count == 0</code> ו-<code>firstCard.Id == secondCard.Id</code>) במקום לבלוע שגיאות.</li>
 </ul>
 <h3>איך תבדקו שהצלחתם?</h3>
 <ul>
@@ -1024,6 +1051,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 בדקו עם דוגמאות: עבור <code>index = 0</code> צריך <code>(row=0, col=0)</code>, עבור <code>index = 3</code> צריך <code>(0, 3)</code>, עבור <code>index = 4</code> צריך <code>(1, 0)</code>, ועבור <code>index = 15</code> צריך <code>(3, 3)</code>. אילו שתי פעולות חשבון שלמות (<code>/</code> ו-<code>%</code>) נותנות בדיוק את זה?</li>
 <li><strong>שימו לב ל-<code>BoardGrid.Add(view, column, row)</code>:</strong> ב-.NET MAUI הפרמטר הראשון אחרי הפקד הוא <strong>העמודה (<code>column</code>)</strong> ורק אחריו <strong>השורה (<code>row</code>)</strong>.</li>
 <li><strong>למה <code>await</code> קריטי ב-<code>FlipCardAsync</code>?</strong> בלי <code>await</code> לפני החלפת התמונה, הסיבוב והחלפת התמונה יקרו בו-זמנית והשחקן יראה את התמונה מתחלפת מוקדם מדי.</li>
+<li><strong>מתי כן חובה להשתמש ב-<code>try-catch</code>?</strong> שימו לב ש-<code>OnCardClicked</code> מוגדר כ-<strong><code>async void</code></strong> (כי כך דורש אירוע <code>Clicked</code>). ב-C#, חריגה שלא נתפסת בתוך <code>async void</code> עלולה <strong>להקריס את כל האפליקציה</strong> — לכן עוטפים את גוף <code>OnCardClicked</code> ב-<code>try-catch</code> (ובנוסף משתמשים ב-<code>_cardLookup.TryGetValue(...)</code> במקום גישה ישירה שעלולה לזרוק <code>KeyNotFoundException</code>). תעדו גם את הפעולות ב-<code>/// &lt;summary&gt;</code>.</li>
 </ul>
 <h3>איך תבדקו שהצלחתם?</h3>
 <ul>
@@ -1154,6 +1182,7 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <ul>
 <li><strong>סגירת שני קלפים במקביל:</strong> במקום לחכות שקלף אחד ייסגר לגמרי ורק אז השני יתחיל להיסגר, בדקו איך <code>await Task.WhenAll(task1, task2)</code> מאפשר להריץ שתי קריאות ל-<code>FlipCardAsync</code> באותו זמן בדיוק.</li>
 <li><strong>ב-.NET 10 MAUI:</strong> השתמשו ב-<code>DisplayAlertAsync</code> (ולא ב-<code>DisplayAlert</code> הישנה שכבר מסומנת כ-Obsolete).</li>
+<li><strong>למה חשוב <code>try-catch-finally</code> ב-<code>OnCardClicked</code>?</strong> מכיוון ש-<code>OnCardClicked</code> הוא <code>async void</code> שנועל את הלוח עם <code>_isWaitingForMismatch = true</code> לפני פעולות <code>await</code> (<code>Task.Delay</code>, <code>FlipCardAsync</code>, <code>DisplayAlertAsync</code>), חייבים לעטוף אותו ב-<strong><code>try-catch-finally</code></strong> ולוודא שבבלוק <strong><code>finally</code></strong> הנעילה תמיד משתחררת (<code>_isWaitingForMismatch = false</code>) — כך שהלוח לעולם לא יישאר קפוא לצמיתות גם במקרה של חריגה. תעדו כל פעולה ב-<code>/// &lt;summary&gt;</code>.</li>
 <li><strong>טבלת תרחישי בדיקה ידנית שחובה להריץ על המשחק שלכם:</strong></li>
 </ul>
 <table>

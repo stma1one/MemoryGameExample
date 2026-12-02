@@ -36,15 +36,31 @@ using MemoryGameExample.Models;
 
 namespace MemoryGameExample.Game
 {
+    /// <summary>
+    /// מנוע המשחק: אחראי על יצירת חפיסת הקלפים, ערבוב אקראי, בדיקת התאמה ובדיקת ניצחון.
+    /// </summary>
     public class MemoryGameEngine
     {
+        /// <summary>
+        /// מספר הזוגות בלוח 4×4 (8 זוגות = 16 קלפים).
+        /// </summary>
         public const int PairCount = 8;
+
+        /// <summary>
+        /// שם תמונת הגב של הקלפים.
+        /// </summary>
         public const string CardBackImage = "card_back.png";
 
         private readonly Random _random;
 
+        /// <summary>
+        /// רשימת הקלפים הנוכחית על הלוח לפי הסדר המעורבב.
+        /// </summary>
         public List<MemoryCard> Cards { get; private set; }
 
+        /// <summary>
+        /// יוצר מנוע משחק חדש. ניתן להעביר Random קבוע בבדיקות כדי לקבל תוצאות צפויות.
+        /// </summary>
         public MemoryGameEngine(Random? random = null)
         {
             _random = random ?? new Random();
@@ -96,6 +112,7 @@ namespace MemoryGameExample.Game
 - **איך מערבבים רשימה בלי באגים?** חשבו על מעבר בלולאה מסוף הרשימה (`Cards.Count - 1`) אחורה עד `1`: בכל צעד בוחרים אינדקס אקראי בין `0` ל-`i` (שימו לב שהפרמטר של `_random.Next(max)` אינו כולל את `max` עצמו!) ומחליפים בין שני האיברים בעזרת משתנה עזר `temp`.
 - **בדיקת `AreAllCardsMatched`:** אל תסתבכו עם LINQ — לולאת `foreach` פשוטה שעוצרת ומחזירה `false` ברגע שהיא מוצאת קלף אחד לא מותאם היא ברורה, מהירה ומדויקת.
 - **מבנה בדיקה ב-xUnit (Arrange -> Act -> Assert):** מכינים את המנוע (`Arrange`), מפעילים את הפעולה (`Act`), ובודקים עם `Assert.Equal` / `Assert.True` / `Assert.False` (`Assert`).
+- **תיעוד קוד (`/// <summary>`) ו-`try-catch`:** תעדו כל פעולה במנוע וכל בדיקה ב-`/// <summary>`. גם כאן **אין צורך ב-`try-catch`** — זו לוגיקה טהורה בזיכרון; עדיף לכתוב תנאי הגנה ברורים (כמו בדיקת `Cards.Count == 0` ו-`firstCard.Id == secondCard.Id`) במקום לבלוע שגיאות.
 
 ### איך תבדקו שהצלחתם?
 - הריצו `dotnet test` וודאו שכל הבדיקות שכתבתם עוברות (`Failed: 0`).

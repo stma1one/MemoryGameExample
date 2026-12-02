@@ -79,6 +79,7 @@ private void StartNewGame()
 ### הנחיות עזר (בלי לגלות את הקוד)
 - **סגירת שני קלפים במקביל:** במקום לחכות שקלף אחד ייסגר לגמרי ורק אז השני יתחיל להיסגר, בדקו איך `await Task.WhenAll(task1, task2)` מאפשר להריץ שתי קריאות ל-`FlipCardAsync` באותו זמן בדיוק.
 - **ב-.NET 10 MAUI:** השתמשו ב-`DisplayAlertAsync` (ולא ב-`DisplayAlert` הישנה שכבר מסומנת כ-Obsolete).
+- **למה חשוב `try-catch-finally` ב-`OnCardClicked`?** מכיוון ש-`OnCardClicked` הוא `async void` שנועל את הלוח עם `_isWaitingForMismatch = true` לפני פעולות `await` (`Task.Delay`, `FlipCardAsync`, `DisplayAlertAsync`), חייבים לעטוף אותו ב-**`try-catch-finally`** ולוודא שבבלוק **`finally`** הנעילה תמיד משתחררת (`_isWaitingForMismatch = false`) — כך שהלוח לעולם לא יישאר קפוא לצמיתות גם במקרה של חריגה. תעדו כל פעולה ב-`/// <summary>`.
 - **טבלת תרחישי בדיקה ידנית שחובה להריץ על המשחק שלכם:**
 
 | תרחיש בדיקה | מה צריך לקרות |
