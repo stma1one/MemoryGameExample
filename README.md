@@ -53,3 +53,4 @@
 
 - **Visual Studio 2022 / 2026** עם **.NET 10 SDK** ו-Workload של **.NET Multi-platform App UI development (MAUI)**.
 - **הרצה מהירה:** פתחו את `MemoryGameExample.slnx`, בחרו למעלה **`Windows Machine`** (או אמולטור Android), ולחצו **`F5`**.
+
