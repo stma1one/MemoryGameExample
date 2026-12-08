@@ -14,11 +14,13 @@
 | --- | --- | --- | --- |
 | מנוע משחק נבדק (`stage-2`) | פריסת `Grid` + בניית 16 קלפים + היפוך | התאמת זוגות, השהיה וניצחון | `Grid` ב-XAML, יצירת פקדים בקוד, `Dictionary`, ו-`async/await` |
 
-## מפת הבלוקים של המסך
+## מה המשתמש מקבל בסוף השלב? ומפת הבלוקים של המסך
+
+![צילום מסך חי של מסך MainPage באמולטור Android](../Images/MainPage-live.png)
 
 ![מודל HTML של מסך MainPage המלא](../Images/MainPage-overview.png)
 
-> תמונה זו היא מודל HTML להדרכה. ההתנהגות האמיתית של MAUI נבדקת בבנייה ובהרצה נפרדת.
+> הצילום הראשון הוא צילום מסך חי של האפליקציה על אמולטור Android; תרשים ה-HTML שמתחתיו מפרק את המסך לבלוקים להדרכה.
 
 | בלוק | קובץ | תפקיד | תמונה |
 | --- | --- | --- | --- |
@@ -49,7 +51,19 @@
 
 ![בלוק כפתור התחל מחדש](../Images/MainPage-block3-restart.png)
 
-### 2. דוגמה קטנה: איך יוצרים `ImageButton` אחד בקוד ומוסיפים ל-`Grid`
+### 2. שדות ופעולות ב-`MainPage.xaml.cs` (שלב 3)
+
+| שם | סוג | תפקיד |
+| :--- | :--- | :--- |
+| `_engine` | שדה (`MemoryGameEngine`) | מחזיק את חפיסת הקלפים המעורבבת וחוקי המשחק |
+| `_cardLookup` | שדה (`Dictionary<ImageButton, MemoryCard>`) | ממפה כל כפתור על המסך לאובייקט ה-`MemoryCard` שלו |
+| `StartNewGame()` | פעולה (`void`) | מאתחלת חפיסה חדשה במנוע ובונה את הלוח מחדש |
+| `BuildBoard()` | פעולה (`void`) | מנקה את `BoardGrid`, יוצרת 16 `ImageButton` ומוסיפה למשבצות `4×4` |
+| `FlipCardAsync(...)` | פעולה (`Task`) | מסובבת כפתור ל-`90°`, מחליפה תמונה ומחזירה ל-`0°` |
+| `OnCardClicked(...)` | אירוע (`async void`) | מאתר את הקלף שנלחץ והופך אותו (בתוך `try-catch`) |
+| `OnRestartClicked(...)` | אירוע (`void`) | מתחיל משחק חדש ובונה את הלוח מחדש |
+
+### 3. דוגמה קטנה: איך יוצרים `ImageButton` אחד בקוד ומוסיפים ל-`Grid`
 במקום לכתוב 16 כפתורים ידנית ב-XAML, אפשר ליצור כפתור אחד בקוד ולהוסיף אותו לעמודה ושורה ב-`BoardGrid`:
 
 ```csharp
@@ -119,3 +133,17 @@ BoardGrid.Add(cardButton, column, row);
 | 4 | בדיקת כל 16 הקלפים | לחצו בהדרגה על כל 16 הקלפים על הלוח | כל 16 התמונות נטענות כראוי (8 זוגות שונים, אין תמונה ריקה או שבורה) |
 | 5 | כפתור "התחל מחדש" | לחצו על "התחל מחדש" אחרי שפתחתם כמה קלפים | כל 16 הקלפים חוזרים להציג תמונת גב, אין כפילות של כפתורים על הלוח, ובפתיחה מחדש הסדר של התמונות מעורבב מחדש |
 | 6 | התאמת גודל חלון | שנו את גודל החלון ב-Windows (רחב / צר) | הלוח נשאר ממורכז ופרופורציונלי ולא חותך את הכותרת או את כפתור "התחל מחדש" |
+
+---
+
+## קריאה נוספת ושאלות בקרה
+
+> **קריאה נוספת (Microsoft Learn):**
+> - [פריסת `Grid` ב-.NET MAUI](https://learn.microsoft.com/en-us/dotnet/maui/user-interface/layouts/grid?view=net-maui-10.0)
+> - [פקד `ImageButton` ב-.NET MAUI](https://learn.microsoft.com/en-us/dotnet/maui/user-interface/controls/imagebutton?view=net-maui-10.0)
+> - [אנימציות בסיסיות (`RotateYToAsync`) ב-.NET MAUI](https://learn.microsoft.com/en-us/dotnet/maui/user-interface/animation/basic?view=net-maui-10.0)
+
+**שאלות בקרה:**
+1. למה `BuildBoard()` חייבת לנקות גם את `BoardGrid.Children` וגם את `_cardLookup` לפני יצירת 16 הכפתורים?
+2. איך מחשבים `row` ו-`column` מתוך אינדקס `i` (`0..15`) בלוח `4×4`, ולמה צריך לשים לב לסדר הפרמטרים ב-`BoardGrid.Add`?
+3. למה חובה לעטוף את גוף `OnCardClicked` ב-`try-catch` דווקא בגלל החתימה `async void`?

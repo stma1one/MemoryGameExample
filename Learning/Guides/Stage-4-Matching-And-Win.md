@@ -14,11 +14,13 @@
 | --- | --- | --- | --- |
 | לוח `4×4` והיפוך בודד (`stage-3`) | מימוש לוגיקת התור, הנעילה והניצחון | הרחבות עצמאיות של התלמיד | ניהול מצב תור (`_firstCard`), נעילת קלט (`bool`), `Task.Delay`, `Task.WhenAll`, `DisplayAlertAsync` |
 
-## זרימת תור במשחק (Workflow)
+## זרימת תור במשחק (צעד אחר צעד) והתוצר החי
+
+![תרשים זרימה שלב 4 — לחיצה במסך ← מנהל התור והנעילה ← מנוע המשחק וחזרה](../Images/Stage-4-Turn-Sequence-Flow-overview.png)
+
+![צילום מסך חי של המשחק בפעולה באמולטור Android](../Images/MainPage-playing-live.png)
 
 ![תרשים זרימת תור במשחק OnCardClicked](../Images/Workflow-block3-turn-flow.png)
-
-> תמונה זו היא תרשים HTML להדרכה הממחיש את ארבעת המצבים של תור במשחק.
 
 | מצב בתור | מה צריך לקרות בלוגיקה | מה המשתמש רואה |
 | --- | --- | --- |
@@ -28,25 +30,36 @@
 
 ---
 
-## עוגן התחלתי — משתני מצב התור ואיפוסם
+## עוגן התחלתי — שדות מצב התור ותוספות שלב 4 ב-`MainPage.xaml.cs`
 
-כדי לזכור מה קורה באמצע תור (האם זה הקלף הראשון או השני? האם אנחנו באמצע המתנה?), מוסיפים ל-`MainPage.xaml.cs` שלושה שדות פשוטים ומאפסים אותם בכל משחק חדש:
+### שדות מצב ופעולות מעודכנות ב-`MainPage.xaml.cs` (תוספות שלב 4)
 
-```csharp
-private ImageButton? _firstButton;
+| שם | סוג | תפקיד |
+| :--- | :--- | :--- |
+| `_firstButton` | שדה (`ImageButton?`) | שומר את כפתור הקלף הראשון שנפתח בתור הנוכחי (או `null`) |
+| `_firstCard` | שדה (`MemoryCard?`) | שומר את אובייקט הקלף הראשון שנפתח בתור הנוכחי (או `null`) |
+| `_isWaitingForMismatch` | שדה (`bool`) | נועל את הלוח ללחיצות בזמן בדיקת זוג ו-`Task.Delay(800)` |
+| `StartNewGame()` | פעולה מעודכנת | מאפסת את שלושת שדות התור לפני הפעלת המנוע ובניית הלוח |
+| `OnCardClicked(...)` | אירוע מעודכן (`async void`) | מממש את מחזור התור המלא (`IsMatch`, `Delay`, `WhenAll`, `finally`) |
+| `OnRestartClicked(...)` | אירוע מעודכן | חוסם אתחול בזמן `_isWaitingForMismatch == true` |
+
+כדי לזכור מה קורה באמצע תור (האם זה הקלף הראשון או השני? האם אנחנו באמצע המתנה?), מוסיפים ל-`MainPage.xaml.cs` שלושה שדות פשוטים ומאפסים אותם בכל משחק חדש (התוספות לשלב 4 מסומנות במרקר):
+
+<pre dir="ltr" style="direction:ltr;text-align:left;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;line-height:1.55;"><code>// ... הושמט לצורך בהירות (_engine ו-_cardLookup משלב 3)
+
+<mark style="background:#fff59d;color:#111827;padding:1px 3px;border-radius:3px;font-weight:700;">private ImageButton? _firstButton;
 private MemoryCard? _firstCard;
-private bool _isWaitingForMismatch;
+private bool _isWaitingForMismatch;</mark>
 
 private void StartNewGame()
 {
-    _firstButton = null;
+    <mark style="background:#fff59d;color:#111827;padding:1px 3px;border-radius:3px;font-weight:700;">_firstButton = null;
     _firstCard = null;
-    _isWaitingForMismatch = false;
+    _isWaitingForMismatch = false;</mark>
 
     _engine.StartNewGame();
     BuildBoard();
-}
-```
+}</code></pre>
 
 - הסימן `?` (`MemoryCard?`) מציין שהשדה יכול להיות `null` — וזה המצב בתחילת כל תור לפני שנבחר הקלף הראשון.
 - הדגל `_isWaitingForMismatch` מונע באג קלאסי: לחיצה מהירה על קלף שלישי בזמן ששני קלפים לא תואמים עדיין פתוחים.
@@ -80,6 +93,7 @@ private void StartNewGame()
 - **סגירת שני קלפים במקביל:** במקום לחכות שקלף אחד ייסגר לגמרי ורק אז השני יתחיל להיסגר, בדקו איך `await Task.WhenAll(task1, task2)` מאפשר להריץ שתי קריאות ל-`FlipCardAsync` באותו זמן בדיוק.
 - **ב-.NET 10 MAUI:** השתמשו ב-`DisplayAlertAsync` (ולא ב-`DisplayAlert` הישנה שכבר מסומנת כ-Obsolete).
 - **למה חשוב `try-catch-finally` ב-`OnCardClicked`?** מכיוון ש-`OnCardClicked` הוא `async void` שנועל את הלוח עם `_isWaitingForMismatch = true` לפני פעולות `await` (`Task.Delay`, `FlipCardAsync`, `DisplayAlertAsync`), חייבים לעטוף אותו ב-**`try-catch-finally`** ולוודא שבבלוק **`finally`** הנעילה תמיד משתחררת (`_isWaitingForMismatch = false`) — כך שהלוח לעולם לא יישאר קפוא לצמיתות גם במקרה של חריגה. תעדו כל פעולה ב-`/// <summary>`.
+
 ### איך מריצים ובודקים את שלב 4 ב-Visual Studio (הוראות שלב-אחר-שלב)
 
 1. **הרצה במצב Debug:** פתחו את הפרויקט ב-Visual Studio, בחרו **`Windows Machine`** (או אמולטור) ולחצו **`F5`**.
@@ -103,3 +117,17 @@ private void StartNewGame()
 | 5 | נעילת לחיצות (לחיצה על קלף שלישי) | פתחו שני קלפים לא תואמים ולחצו מיד (בזמן ההמתנה) על קלף שלישי ורביעי | הלחיצות הנוספות נחסמות לחלוטין; אחרי שהזוג נסגר, הלוח משתחרר ואפשר להמשיך לשחק בלי "קלף תקוע" |
 | 6 | לחיצה על "התחל מחדש" בזמן המתנה | פתחו זוג לא תואם ולחצו מיד על "התחל מחדש" במהלך 0.8 השנייה | האפליקציה אינה קורסת והלוח אינו מתבלבל (הלחיצה נחסמת בזמן ההמתנה, ואחריה "התחל מחדש" עובד כרגיל) |
 | 7 | סיום משחק ומשחק חוזר | מצאו את כל 8 הזוגות על הלוח | בפתיחת הזוג ה-8 קופצת הודעת סיום ("כל הכבוד!"); אחרי אישור ולחיצה על "התחל מחדש" מתחיל משחק חדש ומעורבב |
+
+---
+
+## קריאה נוספת ושאלות בקרה
+
+> **קריאה נוספת (Microsoft Learn):**
+> - [הצגת הודעות קופצות (`DisplayAlertAsync`) ב-.NET MAUI](https://learn.microsoft.com/en-us/dotnet/maui/user-interface/pop-ups?view=net-maui-10.0)
+> - [המתנה אסינכרונית (`Task.Delay`) ב-.NET](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.delay)
+> - [הרצת משימות במקביל (`Task.WhenAll`) ב-.NET](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task.whenall)
+
+**שאלות בקרה:**
+1. איזה באג יקרה במשחק אם נוותר על הדגל `_isWaitingForMismatch`?
+2. למה חשוב לשחרר את `_isWaitingForMismatch = false` דווקא בתוך בלוק `finally` ולא רק בסוף ה-`try`?
+3. מה ההבדל הוויזואלי למשתמש בין סגירת שני קלפים עם `await Flip1; await Flip2;` לבין `await Task.WhenAll(Flip1, Flip2);`?

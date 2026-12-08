@@ -179,7 +179,7 @@ def generate_html_document(combined_md: str, project_info: dict, learning_dir: P
       size: A4;
       margin: 16mm 14mm 18mm 14mm;
       @bottom-left {{
-        content: "ספר הלמידה — .NET MAUI K-12";
+        content: "נכתב על ידי טל סימון · tal.simon@gmail.com";
         font-family: 'Assistant', sans-serif;
         font-size: 8.5pt;
         color: #64748b;
@@ -456,6 +456,11 @@ def generate_html_document(combined_md: str, project_info: dict, learning_dir: P
       white-space: nowrap;
     }}
 
+    tr {{
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }}
+
     tr:nth-child(even) {{
       background: #f8fafc;
     }}
@@ -527,7 +532,10 @@ def generate_html_document(combined_md: str, project_info: dict, learning_dir: P
     /* Images */
     .embedded-img {{
       max-width: 100%;
+      max-height: 220mm;
+      width: auto;
       height: auto;
+      object-fit: contain;
       display: block;
       margin: 14px auto;
       border-radius: 8px;
@@ -543,21 +551,54 @@ def generate_html_document(combined_md: str, project_info: dict, learning_dir: P
       margin: 24px 0;
     }}
 
+    /* Author Watermark — repeats on every printed page */
+    .page-watermark {{
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-32deg);
+      font-family: 'Assistant', 'Segoe UI', Arial, sans-serif;
+      font-size: 26pt;
+      font-weight: 800;
+      color: rgba(15, 23, 42, 0.065);
+      text-align: center;
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+      z-index: 9999;
+      line-height: 1.35;
+      direction: rtl;
+    }}
+
+    .page-watermark .wm-email {{
+      display: block;
+      font-size: 18pt;
+      font-weight: 700;
+      direction: ltr;
+    }}
+
     {pygments_css}
   </style>
 </head>
 <body>
 
+  <!-- Author Watermark -->
+  <div class="page-watermark" aria-hidden="true">
+    נכתב על ידי טל סימון
+    <span class="wm-email">tal.simon@gmail.com</span>
+  </div>
+
   <!-- Cover Page -->
   <div class="cover-page">
     <div class="cover-badge">ספר לימוד והדרכה מעשית</div>
     <div class="cover-title">MAUI Learning Book</div>
-    <div class="cover-subtitle">המדריך המעשי לפיתוח אפליקציות מובייל ודסקטופ ב-.NET MAUI</div>
+    <div class="cover-subtitle">המדריך המעשי לפיתוח משחק הזיכרון ב-.NET MAUI (שלב אחר שלב)</div>
     <div class="cover-divider"></div>
     <div class="cover-meta">
-      <p><strong>פרויקט מלווה:</strong> {app_name} (.NET MAUI & SQLite)</p>
-      <p><strong>ארכיטקטורה:</strong> MVVM, Service Layer & Repository Pattern</p>
-      <p><strong>טכנולוגיות:</strong> C# 12, .NET 10, XAML, SQLite-net-pcl, xUnit</p>
+      <p><strong>מחבר:</strong> טל סימון (tal.simon@gmail.com)</p>
+      <p><strong>פרויקט מלווה:</strong> {app_name} (.NET 10 MAUI)</p>
+      <p><strong>ארכיטקטורה:</strong> הפרדת לוגיקה — Model, Game Engine ו-Code-Behind</p>
+      <p><strong>טכנולוגיות:</strong> C#, .NET 10 MAUI, XAML, SVG, Animations (`async/await`)</p>
       <p><strong>שנת מהדורה:</strong> 2026</p>
     </div>
   </div>

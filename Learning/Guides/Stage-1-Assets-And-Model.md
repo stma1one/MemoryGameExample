@@ -38,7 +38,20 @@
 
 ![סט 9 תמונות הקלפים בתיקיית Resources/Images](../Images/CardDeck-block1-assets.png)
 
-### 2. נקודת התחלה למחלקת `MemoryCard` (דוגמה חלקית בלבד)
+### 2. מאפיינים ופעולות ב-`MemoryCard`
+
+| שם | סוג | תפקיד |
+| :--- | :--- | :--- |
+| `Id` | מאפיין (`int`) | מזהה ייחודי לקלף הבודד (`1` עד `16`) — מבדיל בין שני קלפים באותו זוג |
+| `PairId` | מאפיין (`int`) | מזהה הזוג (`1` עד `8`) — זהה לשני הקלפים התואמים |
+| `ImageFileName` | מאפיין (`string`) | שם קובץ התמונה המומר ל-PNG (למשל `"card_1.png"`) |
+| `IsFlipped` | מאפיין (`bool`) | האם הקלף פתוח כרגע על הלוח |
+| `IsMatched` | מאפיין (`bool`) | האם כבר נמצא לקלף זוג (ואסור לסגור אותו יותר) |
+| `GetCurrentImage(...)` | פעולה (`string`) | מחזירה את תמונת הפנים אם הקלף פתוח/מותאם, אחרת תמונת הגב |
+| `Close()` | פעולה (`void`) | סוגרת קלף פתוח, אך מגינה על קלף שכבר סומן כ-`IsMatched` |
+| `Reset()` | פעולה (`void`) | מאפסת את `IsFlipped` ו-`IsMatched` ל-`false` בתחילת משחק חדש |
+
+### 3. נקודת התחלה למחלקת `MemoryCard` (דוגמה חלקית בלבד)
 תיקיית `Models` שומרת מחלקות של **נתונים בלבד**, בלי כפתורים או מסכים. כך נראית התחלה של המחלקה עם מאפיין אחד ובנאי בסיסי — את שאר המחלקה תבנו בעצמכם במשימה למטה:
 
 ```csharp
@@ -137,3 +150,16 @@ namespace MemoryGameExample.Models
 | 4 | הגנה על קלף מותאם | סמנו `IsMatched = true` וקראו ל-`Close()` | הקלף נשאר פתוח (`IsFlipped == true`) ו-`GetCurrentImage` עדיין מחזירה `"card_1.png"` |
 | 5 | איפוס קלף | קראו ל-`Reset()` על קלף פתוח/מותאם | `IsFlipped == false` ו-`IsMatched == false` |
 | 6 | הבחנה בין שני קלפי זוג | צרו שני קלפים לאותו זוג (`Id=1` ו-`Id=2`, לשניהם `PairId=1`) | הערכים של `PairId` ו-`ImageFileName` זהים, אך `Id` שונה |
+
+---
+
+## קריאה נוספת ושאלות בקרה
+
+> **קריאה נוספת (Microsoft Learn):**
+> - [עבודה עם תמונות ו-SVG ב-.NET MAUI (`MauiImage`)](https://learn.microsoft.com/en-us/dotnet/maui/user-interface/images/images?view=net-maui-10.0)
+> - [מחלקות ומאפיינים (Properties) ב-C#](https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/properties)
+
+**שאלות בקרה:**
+1. למה בקוד C# וב-XAML כותבים `"card_1.png"` גם כשהקובץ בתיקיית `Resources/Images/` הוא `card_1.svg`?
+2. מה ההבדל בין `Id` לבין `PairId` ב-`MemoryCard`, ומתי ההבדל הזה קריטי?
+3. למה הפעולה `Close()` צריכה לבדוק את `IsMatched` לפני שהיא משנה את `IsFlipped`?

@@ -26,7 +26,21 @@
 
 ---
 
-## עוגן התחלתי — הבנאי והמבנה של `MemoryGameEngine`
+## עוגן התחלתי — שדות, פעולות והבנאי של `MemoryGameEngine`
+
+### שדות, קבועים ופעולות ב-`MemoryGameEngine`
+
+| שם | סוג | תפקיד |
+| :--- | :--- | :--- |
+| `PairCount` | קבוע (`const int = 8`) | מספר הזוגות בלוח `4×4` (8 זוגות = 16 קלפים) |
+| `CardBackImage` | קבוע (`const string`) | שם קובץ תמונת הגב (`"card_back.png"`) |
+| `_random` | שדה פרטי (`Random`) | מחולל מספרים אקראיים (מוזרק בבנאי כדי לאפשר בדיקות חוזרות) |
+| `Cards` | מאפיין (`List<MemoryCard>`) | רשימת 16 הקלפים המעורבבים של המשחק הנוכחי |
+| `StartNewGame()` | פעולה (`void`) | בונה 16 קלפים חדשים (8 זוגות) ומערבב אותם |
+| `ShuffleCards()` | פעולה פרטית (`void`) | מערבבת את `Cards` במקום בעזרת אלגוריתם Fisher-Yates |
+| `IsMatch(...)` | פעולה (`bool`) | בודקת ששני הקלפים מאותו זוג (`PairId`) אך אינם אותו קלף (`Id`) |
+| `MarkAsMatched(...)` | פעולה (`void`) | מסמנת את שני הקלפים כפתוחים ומותאמים |
+| `AreAllCardsMatched()` | פעולה (`bool`) | מחזירה `true` רק אם החפיסה לא ריקה וכל 16 הקלפים מותאמים |
 
 כדי שהמנוע יהיה קל לבדיקה, אנחנו מעבירים לו אובייקט `Random` אופציונלי בבנאי ושומרים את רשימת הקלפים ב-`List<MemoryCard>`. הנה **השלד והבנאי בלבד** — את הלוגיקה של המשחק תממשו בעצמכם במשימה:
 
@@ -141,3 +155,17 @@ namespace MemoryGameExample.Game
 | 6 | לחיצה כפולה על אותו קלף | קראו ל-`IsMatch(card, card)` עם **אותו אובייקט פעמיים** | מחזיר `false` (הגנה מפני זוג עצמי) |
 | 7 | סימון התאמה | קראו ל-`MarkAsMatched(cardA, cardB)` | לשני הקלפים `IsMatched == true` ו-`IsFlipped == true` |
 | 8 | בדיקת ניצחון | בדקו `AreAllCardsMatched()` לפני `StartNewGame()`, אחרי 15 קלפים מותאמים, ואחרי כל 16 הקלפים | `false` על חפיסה ריקה, `false` ב-15 קלפים, ו-`true` רק כשכל 16 הקלפים מותאמים |
+
+---
+
+## קריאה נוספת ושאלות בקרה
+
+> **קריאה נוספת (Microsoft Learn):**
+> - [המחלקה `List<T>` ב-.NET](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1)
+> - [המחלקה `Random` ומתודת `Next(int)`](https://learn.microsoft.com/en-us/dotnet/api/system.random.next)
+> - [מתודת LINQ `Enumerable.All`](https://learn.microsoft.com/en-us/dotnet/api/system.linq.enumerable.all)
+
+**שאלות בקרה:**
+1. למה מעבירים `Random? random = null` לבנאי של `MemoryGameEngine` במקום ליצור תמיד `new Random()` בפנים?
+2. ב-Fisher-Yates, מה היה קורה אם היינו כותבים `_random.Next(i)` במקום `_random.Next(i + 1)`?
+3. למה `AreAllCardsMatched()` חייבת לבדוק שהרשימה אינה ריקה לפני קריאה ל-`Cards.All(...)`?
