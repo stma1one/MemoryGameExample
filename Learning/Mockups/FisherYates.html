@@ -37,9 +37,35 @@
     .dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
     .dot-swap { background: #6366f1; }
     .dot-lock { background: #22c55e; }
+    .print-watermark { display: none; }
+    @page { size: A4 portrait; margin: 12mm; }
+    @media print {
+      body { padding: 0; background: #ffffff; }
+      [data-guide-overview] { width: 100%; max-width: 100%; padding: 14px; box-shadow: none; border: 1.5px solid #cbd5e1; }
+      .cards { gap: 7px; }
+      .slot { width: 58px; }
+      .card { width: 58px; height: 58px; font-size: 22px; }
+      .print-watermark {
+        display: block;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-32deg);
+        font-size: 24pt;
+        font-weight: 800;
+        color: rgba(15, 23, 42, 0.065);
+        text-align: center;
+        white-space: nowrap;
+        pointer-events: none;
+        z-index: 9999;
+        line-height: 1.35;
+      }
+      .print-watermark span { display: block; font-size: 16pt; font-weight: 700; direction: ltr; }
+    }
   </style>
 </head>
 <body>
+  <div class="print-watermark" aria-hidden="true">נכתב על ידי טל סימון<span>tal.simon@gmail.com</span></div>
   <main data-guide-overview>
     <h1>איך עובד אלגוריתם Fisher-Yates? (דוגמה על 4 קלפים)</h1>
     <p class="subtitle">עוברים מהאינדקס האחרון אחורה, מגרילים קלף מהחלק הפתוח, מחליפים ביניהם — ונועלים את המיקום</p>
