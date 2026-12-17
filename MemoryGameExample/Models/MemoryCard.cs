@@ -41,5 +41,40 @@ namespace MemoryGameExample.Models
             IsFlipped = false;
             IsMatched = false;
         }
+
+        /// <summary>
+        /// מחזירה את שם קובץ התמונה שצריך להציג כרגע:
+        /// את תמונת הקלף אם הוא פתוח או כבר נמצא לו זוג,
+        /// ואחרת את תמונת הגב.
+        /// </summary>
+        public string GetCurrentImage(string cardBackImage)
+        {
+            if (IsFlipped || IsMatched)
+            {
+                return ImageFileName;
+            }
+
+            return cardBackImage;
+        }
+
+        /// <summary>
+        /// סוגרת קלף פתוח, אך אינה משנה קלף שכבר סומן כמותאם.
+        /// </summary>
+        public void Close()
+        {
+            if (!IsMatched)
+            {
+                IsFlipped = false;
+            }
+        }
+
+        /// <summary>
+        /// מאפסת את הקלף למצב ההתחלתי של משחק חדש.
+        /// </summary>
+        public void Reset()
+        {
+            IsFlipped = false;
+            IsMatched = false;
+        }
     }
 }
